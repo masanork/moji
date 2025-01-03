@@ -1,0 +1,64 @@
+{
+  "@context": [
+    "https://schema.org",
+    "https://www.w3.org/ns/pub-context"
+  ],
+  "type": "Book",
+  "conformsTo": "https://github.com/vivliostyle/vivliostyle-cli",
+  "name": "公共情報システム開発のための日本語文字コード入門",
+  "author": "楠 正憲 <MasKusuno@digital.go.jp>",
+  "inLanguage": "ja",
+  "dateModified": "2025-01-03T00:01:50.494Z",
+  "readingOrder": [
+    {
+      "url": "text/intro.html",
+      "name": "はじめに"
+    },
+    {
+      "url": "text/basic.html",
+      "name": "文字コードの基礎知識"
+    },
+    {
+      "url": "text/char_history.html",
+      "name": "日本における文字集合の歴史"
+    },
+    {
+      "url": "text/code_history.html",
+      "name": "文字コードの歴史"
+    },
+    {
+      "url": "text/unicode_history.html",
+      "name": "Unicodeの歴史"
+    },
+    {
+      "url": "text/unicode_tech.html",
+      "name": "Unicodeの技術仕様"
+    },
+    {
+      "url": "text/asia_kanji.html",
+      "name": "東アジア各国の漢字文字コード事情"
+    },
+    {
+      "url": "text/unicode_impl.html",
+      "name": "文字コードのソフトウェア実装"
+    },
+    {
+      "url": "text/unicode_practice.html",
+      "name": "文字コード対応の実践"
+    },
+    {
+      "url": "text/code_ops.html",
+      "name": "データ管理における文字コード運用"
+    },
+    {
+      "url": "text/code_incident.html",
+      "name": "文字コードにまつわるインシデント"
+    },
+    {
+      "url": "text/end.html",
+      "name": "おわりに"
+    }
+  ],
+  "resources": [],
+  "links": []
+}

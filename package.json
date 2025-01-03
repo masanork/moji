@@ -1,0 +1,15 @@
+{
+  "name": "公共情報システム開発のための日本語文字コード入門",
+  "description": "日本語文字セットの歴史、文字コードの技術、Unicodeにおける実装を詳解",
+  "version": "0.0.0",
+  "author": "楠 正憲 <MasKusuno@digital.go.jp>",
+  "scripts": {
+    "build": "vivliostyle build",
+    "preview": "vivliostyle preview"
+  },
+  "dependencies": {
+    "@vivliostyle/cli": "latest"
+  },
+  "license": "CC-BY-3.0",
+  "private": true
+}
