@@ -131,15 +131,15 @@ Unicodeに文字が収録される基準は、以下の通りである。
 
 Unicodeは、17の面に分割されている。各面には、65,536個のコードポイントを割り当てることができる。
 
-| 面 | 符号位置 | 英語での名称 | 略称 | 日本語での名称 | 収録されている主な文字 |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| 第0面 | U+0000 \- U+FFFF | Basic Multilingual Plane | BMP | 基本多言語面 | 基本的な文字。 |
-| 第1面 | U+10000 \- U+1FFFF | Supplementary Multilingual Plane | SMP | 追加多言語面 | 古代文字や記号・絵文字類など。 |
-| 第2面 | U+20000 \- U+2FFFF | Supplementary Ideographic Plane | SIP | 追加漢字面 | 漢字専用領域。 |
-| 第3面 | U+30000 \- U+3FFFF | Tertiary Ideographic Plane | TIP | 第三漢字面 | 追加漢字面に入りきらなかった漢字。また、将来的には古代漢字や甲骨文字などが収録される予定。 |
-| 第4面 \- 第13面 | U+40000 \- U+DFFFF |  |  |  | 未使用（将来どのような目的で使用するのかすら決まっていない）。 |
-| 第14面 | U+E0000 \- U+EFFFF | Supplementary Special-purpose Plane | SSP | 追加特殊用途面 | 制御コード専用領域。 |
-| 第15面 \- 第16面 | U+F0000 \- U+10FFFF | Private Use Plane | PUP | 私用面 | BMPの U+E000 \- U+F8FF の領域の拡張。 |
+| 面 / 符号位置 | 名称 | 収録されている主な文字 |
+| :---- | :---- | :---- |
+| 第0面 (U+0000 - U+FFFF) | BMP: Basic Multilingual Plane 基本多言語面 | 基本的な文字。 |
+| 第1面 (U+10000 - U+1FFFF) | SMP: Supplementary Multilingual Plane 追加多言語面 | 古代文字や記号・絵文字類など。 |
+| 第2面 (U+20000 - U+2FFFF) | SIP: Supplementary Ideographic Plane 追加漢字面 | 漢字専用領域。 |
+| 第3面 (U+30000 - U+3FFFF) | TIP: Tertiary Ideographic Plane 第三漢字面 | 追加漢字面に入りきらなかった漢字。また、将来的には古代漢字や甲骨文字などが収録される予定。 |
+| 第4面 - 第13面 (U+40000 - U+DFFFF) |  /  /  | 未使用（将来どのような目的で使用するのかすら決まっていない）。 |
+| 第14面 (U+E0000 - U+EFFFF) | SSP: Supplementary Special-purpose Plane 追加特殊用途面 | 制御コード専用領域。 |
+| 第15面 - 第16面 (U+F0000 - U+10FFFF) | PUP: Private Use Plane 私用面 | BMPの U+E000 \- U+F8FF の領域の拡張。 |
 
 ### CJK統合漢字における字形を越えた包摂
 

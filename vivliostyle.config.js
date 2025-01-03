@@ -15,6 +15,7 @@ module.exports = {
     'text/unicode_impl.md',
     'text/unicode_practice.md',
     'text/code_ops.md',
+    'text/code_ai.md',
     'text/code_incident.md',
     'text/end.md' // `title` is automatically guessed from the file (frontmatter > first heading).
     // {
