@@ -1,3 +1,9 @@
+# Vivliostyle
+themes
+text/*.html
+*.pdf
+publication.json
+
 # Logs
 logs
 *.log
