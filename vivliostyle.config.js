@@ -2,22 +2,26 @@ module.exports = {
   title: '公共情報システム開発のための日本語文字コード入門', // populated into `publication.json`, default to `title` of the first entry or `name` in `package.json`.
   author: '楠 正憲 <MasKusuno@digital.go.jp>', // default to `author` in `package.json` or undefined.
   language: 'ja', // default to undefined.
-  size: 'B5', // paper size.
-  theme: '@vivliostyle/theme-techbook', // .css or local dir or npm package. default to undefined.
+  size: 'JIS-B5', // paper size.
+  // theme: '@vivliostyle/theme-techbook', // .css or local dir or npm package. default to undefined.
+  theme: 'themes/my-theme', // theme-techbookからのコピー
+  cover: './cover.png',
+  entryContext: './manuscripts',
   entry: [
-    'text/intro.md',
-    'text/basic.md',
-    'text/char_history.md',
-    'text/code_history.md',
-    'text/unicode_history.md',
-    'text/unicode_tech.md',
-    'text/asia_kanji.md',
-    'text/unicode_impl.md',
-    'text/unicode_practice.md',
-    'text/code_ops.md',
-    'text/code_ai.md',
-    'text/code_incident.md',
-    'text/end.md' // `title` is automatically guessed from the file (frontmatter > first heading).
+    'intro.md',
+    'basic.md',
+    'char_history.md',
+    'code_history.md',
+    'unicode_history.md',
+    'unicode_tech.md',
+    'asia_kanji.md',
+    'unicode_impl.md',
+    'unicode_practice.md',
+    'code_ops.md',
+    'code_ai.md',
+    'code_incident.md',
+    'end.md',
+    'colophon.md' // `title` is automatically guessed from the file (frontmatter > first heading).
     // {
     //   path: 'epigraph.md',
     //   title: 'Epigraph', // title can be overwritten (entry > file),
