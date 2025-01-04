@@ -5,9 +5,18 @@ module.exports = {
   size: 'JIS-B5', // paper size.
   // theme: '@vivliostyle/theme-techbook', // .css or local dir or npm package. default to undefined.
   theme: 'themes/my-theme', // theme-techbookからのコピー
-  cover: './cover.png',
+  // cover: './cover.png',
   entryContext: './manuscripts',
+
   entry: [
+    {
+      path: 'cover.md',
+      rel: 'contents',
+    },
+    {
+      path: 'toc.md',
+      rel: 'contents',
+    },
     'intro.md',
     'basic.md',
     'char_history.md',
