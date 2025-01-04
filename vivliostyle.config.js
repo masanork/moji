@@ -4,7 +4,7 @@ module.exports = {
   language: 'ja', // default to undefined.
   size: 'JIS-B5', // paper size.
   // theme: '@vivliostyle/theme-techbook', // .css or local dir or npm package. default to undefined.
-  theme: 'themes/my-theme', // theme-techbookからのコピー
+  theme: 'themes/my-theme',
   // cover: './cover.png',
   entryContext: './manuscripts',
 
@@ -21,6 +21,7 @@ module.exports = {
     'basic.md',
     'char_history.md',
     'code_history.md',
+    'code_modern.md',
     'unicode_history.md',
     'unicode_tech.md',
     'asia_kanji.md',
@@ -41,16 +42,16 @@ module.exports = {
   // entryContext: './manuscripts', // default to '.' (relative to `vivliostyle.config.js`).
   output: [ // path to generate draft file(s). default to '{title}.pdf'
     './moji.pdf', // the output format will be inferred from the name.
-  //   {
-  //     path: './book',
-  //     format: 'webpub',
-  //   },
+     {
+       path: './book',
+       format: 'webpub',
+     },
   ],
   // workspaceDir: '.vivliostyle', // directory which is saved intermediate files.
-  // toc: true, // whether generate and include ToC HTML or not, default to 'false'.
+  toc: true, // whether generate and include ToC HTML or not, default to 'false'.
   // cover: './cover.png', // cover image. default to undefined.
-  // vfm: { // options of VFM processor
-  //   hardLineBreaks: true, // converts line breaks of VFM to <br> tags. default to 'false'.
-  //   disableFormatHtml: true, // disables HTML formatting. default to 'false'.
-  // },
+  vfm: { // options of VFM processor
+     hardLineBreaks: true, // converts line breaks of VFM to <br> tags. default to 'false'.
+     disableFormatHtml: true, // disables HTML formatting. default to 'false'.
+  },
 }

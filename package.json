@@ -8,7 +8,8 @@
     "preview": "vivliostyle preview"
   },
   "dependencies": {
-    "@vivliostyle/cli": "latest"
+    "@vivliostyle/cli": "latest",
+    "sass": "^1.83.1"
   },
   "license": "CC-BY-3.0",
   "private": true

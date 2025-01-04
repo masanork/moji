@@ -4,6 +4,7 @@
 themes
 manuscripts/*.html
 *.pdf
+moji.md
 publication.json
 
 # Logs

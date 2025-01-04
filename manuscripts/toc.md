@@ -8,6 +8,7 @@
 - [文字コードの基礎知識](basic.html#文字コードの基礎知識)
 - [日本における文字集合の歴史](char_history.html#日本における文字集合の歴史)
 - [文字コードの歴史](code_history.html#文字コードの歴史)
+- [現代の文字コード](code_modern.html#現代の文字コード)
 - [ユニコードの歴史](unicode_history.html#ユニコードの歴史)
 - [ユニコードの技術仕様](unicode_tech.html#ユニコードの技術仕様)
 - [東アジアの漢字文字コード事情](asia_kanji.html#東アジアの漢字文字コード事情)
