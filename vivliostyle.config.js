@@ -3,8 +3,7 @@ module.exports = {
   author: '楠 正憲 <MasKusuno@digital.go.jp>', // default to `author` in `package.json` or undefined.
   language: 'ja', // default to undefined.
   size: 'JIS-B5', // paper size.
-  theme: '@vivliostyle/theme-techbook', // .css or local dir or npm package. default to undefined.
-  // theme: 'themes/my-theme',
+  theme: ['@vivliostyle/theme-techbook', 'theme/theme.css'], // .css or local dir or npm package. default to undefined.
   // cover: './cover.png',
   entryContext: './manuscripts',
 
@@ -47,7 +46,7 @@ module.exports = {
        format: 'webpub',
      },
   ],
-  // workspaceDir: '.vivliostyle', // directory which is saved intermediate files.
+  workspaceDir: '.vivliostyle', // directory which is saved intermediate files.
   toc: true, // whether generate and include ToC HTML or not, default to 'false'.
   // cover: './cover.png', // cover image. default to undefined.
   vfm: { // options of VFM processor
