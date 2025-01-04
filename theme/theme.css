@@ -12,3 +12,8 @@ nav[role='doc-toc'] {
   break-before: page;
   font-size: 180%;
 }
+
+:root {
+  --vs-font-family: 'IBM Plex Sans JP', sans-serif;
+  --vs--monospace-font-family: 'IBM Plex Mono', monospace;
+}

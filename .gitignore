@@ -3,6 +3,7 @@
 # Vivliostyle
 .vivliostyle
 themes
+book
 manuscripts/*.html
 *.pdf
 moji.md
