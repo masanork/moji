@@ -14,6 +14,10 @@ nav[role='doc-toc'] {
 }
 
 :root {
-  --vs-font-family: 'IBM Plex Sans JP', sans-serif;
-  --vs--monospace-font-family: 'IBM Plex Mono', monospace;
+  --vs-font-family: 'Noto Serif JP','Noto Serif SC','Noto Serif KR','IPAmjMincho','Add-Character_GJMincho', sans-serif;
+  --vs--monospace-font-family: Consolas, Monaco, 'Noto Sans Mono', monospace;
+}
+
+mjgj {
+  font-family: 'IPAmjMincho','Add-Character_GJMincho','Noto Serif JP','Noto Serif SC','Noto Serif KR', sans-serif; 
 }
