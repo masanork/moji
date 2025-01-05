@@ -1,3 +1,5 @@
+# 奥付 {hidden}
+
 <section id="colophon" role="doc-colophon">
 
 #### 著者: 楠 正憲（くすのき・まさのり）
