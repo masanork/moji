@@ -61,10 +61,16 @@ sans,h1,h2,h3,h4,h5 {
   @top-left {
     font-family: "Noto Sans JP", sans-serif;
   }
+  @bottom-left {
+    font-family: "Noto Sans JP", sans-serif;
+  }
 }
 
 @page :right {
   @top-right {
+    font-family: "Noto Sans JP", sans-serif;
+  }
+  @bottom-right {
     font-family: "Noto Sans JP", sans-serif;
   }
 }
