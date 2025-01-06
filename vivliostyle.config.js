@@ -30,6 +30,7 @@ module.exports = {
     'unification.md',
     'code_ai.md',
     'code_incident.md',
+    'backstage.md',
     'end.md',
     'colophon.md' // `title` is automatically guessed from the file (frontmatter > first heading).
     // {

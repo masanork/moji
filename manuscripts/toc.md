@@ -18,6 +18,7 @@
 - [行政事務標準文字の包摂基準](unification.html#行政事務標準文字の包摂基準)
 - [文字コードと自然言語処理](code_ai.html#文字コードと自然言語処理)
 - [文字コードに起因する事故](code_incident.html#文字コードに起因する事故)
+- [本書の制作過程](backstage.html#本書の制作過程)
 - [おわりに](end.html)
 
 </nav>
