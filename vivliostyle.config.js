@@ -18,6 +18,7 @@ module.exports = {
     },
     'intro.md',
     'basic.md',
+    'char_origin.md',
     'char_history.md',
     'code_history.md',
     'code_modern.md',

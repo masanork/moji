@@ -6,7 +6,8 @@
 
 - [はじめに](intro.html#はじめに)
 - [文字コードの基礎知識](basic.html#文字コードの基礎知識)
-- [日本における文字集合の歴史](char_history.html#日本における文字集合の歴史)
+- [文字の成り立ち](char_origin.html#文字の成り立ち)
+- [文字集合の歴史](char_history.html#文字集合の歴史)
 - [文字コードの歴史](code_history.html#文字コードの歴史)
 - [現代の文字コード](code_modern.html#現代の文字コード)
 - [ユニコードの歴史](unicode_history.html#ユニコードの歴史)
@@ -22,3 +23,4 @@
 - [おわりに](end.html)
 
 </nav>
+
