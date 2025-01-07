@@ -1,6 +1,6 @@
 # 公共情報システム開発のための<BR>日本語文字コード入門 α版 {.cover}
 
-![](cover.png)
+![](cover.jpg)
 
 <div class="author">
 
