@@ -1,5 +1,5 @@
 module.exports = {
-  title: '公共情報システム開発のための日本語文字コード入門', // populated into `publication.json`, default to `title` of the first entry or `name` in `package.json`.
+  title: '日本語文字コード入門', // populated into `publication.json`, default to `title` of the first entry or `name` in `package.json`.
   author: '楠 正憲 <MasKusuno@digital.go.jp>', // default to `author` in `package.json` or undefined.
   language: 'ja', // default to undefined.
   size: 'JIS-B5', // paper size.
