@@ -1,15 +1,14 @@
 {
   "name": "日本語文字コード入門",
   "description": "歴史とUnicodeにおける実装",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "author": "楠 正憲 <MasKusuno@digital.go.jp>",
   "scripts": {
     "build": "vivliostyle build",
     "preview": "vivliostyle preview"
   },
   "dependencies": {
-    "@vivliostyle/cli": "latest",
-    "sass": "^1.83.1"
+    "@vivliostyle/cli": "latest"
   },
   "license": "CC-BY-3.0",
   "private": true
