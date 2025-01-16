@@ -66,8 +66,6 @@ IVSでは、**基底文字**（base character）と**異体字セレクタ**（v
 
 異体字セレクタには、**標準化された異体字セレクタ**（Standardized Variation Selectors：SVS）と、**漢字異体字データベース**（Ideographic Variation Database：IVD）に登録された異体字セレクタの2種類がある。
 
-最初の文章には誤りがあり、以下が正確な説明である。
-
 ## SVSとIVSの区別
 
 **標準化された異体字セレクタ（SVS）**は、非漢字やCJK互換漢字などで利用され、基本多言語面（BMP）のU+FE00〜U+FE0Fの範囲に定義されている[1][2]。
