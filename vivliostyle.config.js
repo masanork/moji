@@ -45,7 +45,7 @@ module.exports = {
   output: [ // path to generate draft file(s). default to '{title}.pdf'
     './moji.pdf', // the output format will be inferred from the name.
      {
-       path: './book',
+       path: './docs',
        format: 'webpub',
      },
   ],

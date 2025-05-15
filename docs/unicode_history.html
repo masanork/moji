@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ユニコードの歴史</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" type="text/css" href="themes/packages/@vivliostyle/theme-techbook/theme.css">
+<link rel="stylesheet" type="text/css" href="theme/theme.css">
+</head>
+<body>
+<section class="level1" aria-labelledby="ユニコードの歴史"><h1 id="ユニコードの歴史">ユニコードの歴史</h1><p>Unicodeとは、世界中のあらゆる文字を単一の文字コード体系で表現することを目的とした、現代のコンピューティングにおける基盤技術だ。本稿では、Unicodeの誕生背景から始まり、主要なバージョンにおける更新内容、その背景にある技術的・社会的な状況、そしてUnicodeを取り巻く論点や将来展望について詳しく解説していく。</p><section class="level2" aria-labelledby="unicode登場の背景"><h2 id="unicode登場の背景">Unicode登場の背景</h2><p>コンピュータが登場した当初、文字を表現するためのコード体系は、それぞれの国や地域、あるいはコンピュータメーカーごとにバラバラに存在した。例えば、日本語を表示するために日本ではJISコードが、アメリカではASCIIコードが使用されていた。これにより、異なるコード体系を使用するコンピュータ間でデータのやり取りを行う際に、文字化けなどの問題が発生した。Unicodeは、このような状況を打開するために生まれた技術だ。</p><p>Unicode以前の文字コードは、テレタイプライターで使用されていた5ビットエンコーディングに起源を持つASCIIなど、限られた文字数しか表現できないものが主流だった。増加するコミュニケーションニーズに応えるために、より効率的なエンコーディングシステムが必要とされた。</p><p>Unicodeは、もともと、それまでに設計されたすべてのテキストエンコーディングに存在する制限を超えることを意図して設計された。各エンコーディングは、独自のコンテキストで使用するために依存していたが、他のエンコーディングとの互換性については特に期待されていなかった。実際、選択された2つのエンコーディングは、一緒に使用すると、多くの場合、まったく機能せず、一方のエンコーディングでエンコードされたテキストが、もう一方のエンコーディングでは文字化けとして解釈された。</p><p>根本的に、コンピュータは言葉や文字ではなく、数字を扱う。Unicode Standardは、ソフトウェアがデータを簡単に、破損のリスクを高くすることなく変換できるように、有用な文字を数字として記述している。一般的で統一された標準が登場する前は、コンピュータはテキストを変換するために独自のシステムを使用していた。そのため、情報が異なるコンピュータに渡されると、データが簡単に破損したり、不正確になったりする可能性があった。インターネットによって膨大な量のデータが大量のコンピュータによってやり取りできるようになると、標準の必要性は否定できなくなった。</p><p>このような背景から、1987年にXeroxのJoe Becker氏、AppleのLee Collins氏とMark Davis氏らによって、Unicodeの開発が始まった。Unicodeとは、「unique, unified, universal encoding（唯一の、統一された、普遍的なエンコーディング）」を意味し、世界中のあらゆる文字を単一のコード体系で表現することを目指した。1991年には、Unicodeの開発、拡張、普及を目的とした非営利団体であるUnicodeコンソーシアムが設立された。Unicodeコンソーシアムは、カリフォルニア州に設立され、Mark Davis氏が2023年まで初代会長を務めた。</p><p>Unicodeの登場により、異なる言語や文字体系を使用する人々が、コンピュータ上で互いにコミュニケーションをとることが容易になった。Unicodeは、インターネットの普及とグローバリゼーションの進展に大きく貢献し、現代のコンピューティングにおいて欠かせない存在となっている。</p></section><section class="level2" aria-labelledby="unicodeのエンコーディング形式"><h2 id="unicodeのエンコーディング形式">Unicodeのエンコーディング形式</h2><section class="level3" aria-labelledby="初期のucs-2とucs-4"><h3 id="初期のucs-2とucs-4">初期のUCS-2とUCS-4</h3><p>Unicodeの初期の設計においては、まず、世界中の文字に一意の符号位置を割り当てる UCS (Universal Coded Character Set) という概念が確立された。このUCSにおける符号位置を実際にコンピュータ上で表現するための符号化方式として、初期には固定長のエンコーディング方式が検討された。</p><p>その一つが UCS-2 (Universal Coded Character Set 2-byte form) である。これは、UCSで定義された符号位置を16ビット（2バイト）で表現する方式であり、約65,000字を表現することが可能であった。しかし、漢字を始めとする表意文字の増加や、古代文字、記号などの多様な文字を網羅する必要性が高まるにつれて、UCSで扱う文字数が当初の想定を大幅に超えることが明らかになった。16ビットでは表現しきれない符号位置が出現するという問題に直面し、この課題を解決するために、サロゲートペアという仕組みを導入したUTF-16が登場することになる。UTF-16は、UCS-2で表現できない符号位置を、2つの16ビットの組み合わせ（サロゲートペア）で表現する。</p><p>また、UCSの全ての符号位置を固定長の32ビット（4バイト）で表現する UCS-4 (Universal Coded Character Set 4-byte form) という符号化方式も考案された。UCS-4は、約40億の符号位置を表現でき、将来的に追加される可能性のある文字にも対応できるだけの十分な表現能力を持つ。UTF-32は、このUCS-4と実質的に同じエンコーディング方式であり、UCSの符号位置をそのまま32ビットで表現する。</p><p>これらの初期の符号化方式を経て、より柔軟で効率的な UTF (Unicode Transformation Format) エンコーディングが登場することになる。UTF-8、UTF-16、UTF-32は、いずれもUCSで定義された符号位置を異なる方法でバイト列に変換するエンコーディング方式である。</p></section><section class="level3" aria-labelledby="現在のutf-8utf-16utf-32"><h3 id="現在のutf-8utf-16utf-32">現在のUTF-8、UTF-16、UTF-32</h3><p>現在のUnicode標準は、UTF-8、UTF-16、UTF-32の3つのエンコーディング方式を定義している。これらのうちUTF-8はASCIIとの後方互換性があるため、テキスト文書のファイル形式としては最も広く使用されている。UTF-16やUTF-32はUTF-8と比べて多くの文字を固定長で扱うことができ、より簡素に実装できることから、ソフトウェア内部で使用されることが多い。</p><ul>
+<li><strong>UTF-8:</strong> 可変長のエンコーディング形式で、1文字を1バイトから4バイトで表現する。ASCIIとの互換性があり、テキストファイルやWebページなどで広く使われている。  </li>
+<li><strong>UTF-16:</strong> 1文字を2バイトまたは4バイトで表現するエンコーディング形式である。JavaやWindowsの内部表現などで使われている。  </li>
+<li><strong>UTF-32:</strong> 大半のUnicodeコードポイントを4バイトで表現するエンコーディング形式である。処理は単純だが、データサイズが大きくなるデメリットがある。現代のUnicodeには後述する異体字セレクタや結合文字、組み文字、漢字構成記述⽂字などもあることから、表示上の全ての文字（書記素クラスタ）を4バイトの単一コードポイントで表現できる訳ではない。</li>
+</ul></section></section><section class="level2" aria-labelledby="unicodeのバージョンと更新内容"><h2 id="unicodeのバージョンと更新内容">Unicodeのバージョンと更新内容</h2><p>Unicodeは、バージョンアップを重ねるごとに、新しい文字や記号が追加され、機能が拡張されてきた。Unicode 7.0以降、Unicode Technical Committeeはより予測可能なリリーススケジュールに従うことを決定した。標準の新しいメジャーバージョンは毎年リリースされる。Unicode 14.0以降、これらのリリースはそれぞれ第3四半期を目標としている。したがって、Unicode 14.0は2021年9月にリリースされ、Unicode 15.0は2022年9月にリリースされるなど、毎年新しいバージョンがリリースされている。</p><p>ここでは、主要なバージョンにおける更新内容とその背景について解説する。</p></section><section class="level2" aria-labelledby="unicodeバージョンと追加情報"><h2 id="unicodeバージョンと追加情報"><strong>Unicodeバージョンと追加情報</strong></h2><mono>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th align="left"><nobr>Unicode</nobr></th><th align="left"><nobr>発表年</nobr></th><th align="left">追加された言語・機能</th><th align="right"><nobr> 文字数 </nobr></th></tr></thead><tbody><tr><td align="left">1.0</td><td align="left">1991年</td><td align="left">基本的なラテン文字、ギリシャ文字、キリル文字など。双方向テキストのサポート。</td><td align="right">7,094</td></tr><tr><td align="left">1.0.1</td><td align="left">1992年</td><td align="left">CJK統合漢字、CJK互換漢字</td><td align="right">21,204</td></tr><tr><td align="left">1.1</td><td align="left">1993年</td><td align="left">ハングル字母、ラテン文字拡張A、ギリシャ文字拡張。漢字の統一</td><td align="right">5,969</td></tr><tr><td align="left">1.1.5</td><td align="left">1993年</td><td align="left">ハングル字母、ラテン文字拡張追加、ギリシャ文字拡張</td><td align="right">5,969</td></tr><tr><td align="left">2.0</td><td align="left">1996年</td><td align="left">ハングル音節、サロゲートペア、CJK統合漢字拡張A</td><td align="right">4,717</td></tr><tr><td align="left">2.1</td><td align="left">1998年</td><td align="left">ユーロ記号、オブジェクト置換文字</td><td align="right">2</td></tr><tr><td align="left">3.0</td><td align="left">1999年</td><td align="left">シリア文字、ターナ文字、シンハラ文字、ミャンマー文字、エチオピア文字など</td><td align="right">10,307</td></tr><tr><td align="left">3.1</td><td align="left">2001年</td><td align="left">古代イタリア文字、ゴート文字、デザレット文字、ビザンチン音楽記号、音楽記号など</td><td align="right"><nobr>44,946</nobr></td></tr><tr><td align="left">3.2</td><td align="left">2002年</td><td align="left">キリル文字補助、タガログ文字、ハヌノオ文字、ブヒッド文字、タグバンワ文字など</td><td align="right">1,016</td></tr><tr><td align="left">4.0</td><td align="left">2003年</td><td align="left">チベット文字拡張、統合カナダ先住民音節文字拡張、CJK統合漢字拡張Bなど</td><td align="right">1,226</td></tr><tr><td align="left">4.1</td><td align="left">2005年</td><td align="left">キリル文字補助、タガログ文字、ハヌノオ文字、ブヒッド文字、タグバンワ文字など。正規化</td><td align="right">1,273</td></tr><tr><td align="left">5.0</td><td align="left">2006年</td><td align="left">ンコ文字、バリ文字、ラテン文字拡張C、パスパ文字、フェニキア文字、楔形文字など</td><td align="right">1,369</td></tr><tr><td align="left">5.1</td><td align="left">2008年</td><td align="left">スンダ文字、オル・チキ文字、サマリア文字、ヴァイ文字、ブラーフミー文字など</td><td align="right">2,817</td></tr><tr><td align="left">5.2</td><td align="left">2009年</td><td align="left">キリル文字拡張A、ティフィナグ文字、リンブ文字など</td><td align="right">38</td></tr><tr><td align="left">6.0</td><td align="left">2010年</td><td align="left">ラテン文字拡張D、ラテン文字拡張E、ニューワ文字、タークリー文字、ソヨンボ文字など</td><td align="right">2,088</td></tr><tr><td align="left">6.1</td><td align="left">2012年</td><td align="left">エチオピア文字、インド系文字、記号など</td><td align="right">684</td></tr><tr><td align="left">6.2</td><td align="left">2012年</td><td align="left">キリル文字補助、その他の数学記号Aなど</td><td align="right">41</td></tr><tr><td align="left">6.3</td><td align="left">2013年</td><td align="left">ラテン文字拡張D、ミャオ文字、アラビア文字拡張Aなど</td><td align="right">23</td></tr><tr><td align="left">7.0</td><td align="left">2014年</td><td align="left">キリル文字拡張B、ラテン文字拡張F、追加の記号、絵文字など</td><td align="right">2,849</td></tr><tr><td align="left">8.0</td><td align="left">2015年</td><td align="left">矢印、ノーテーション記号、音楽記号、幾何学図形、装飾記号など</td><td align="right">41</td></tr><tr><td align="left">9.0</td><td align="left">2016年</td><td align="left">アドラム文字、装飾記号、絵文字など</td><td align="right">72</td></tr><tr><td align="left">10.0</td><td align="left">2017年</td><td align="left">古代ギリシャ文字、アラビア文字、カナダ先住民音節文字、カンナダ文字など</td><td align="right">8,518</td></tr><tr><td align="left">11.0</td><td align="left">2018年</td><td align="left">古代南アラビア文字、新南アラビア文字、フェストスの円盤文字など</td><td align="right">684</td></tr><tr><td align="left">12.0</td><td align="left">2019年</td><td align="left">絵文字、ラテン文字拡張Fのクリック音、アラビア文字拡張Cのアラビア文字、仮名拡張Aの平仮名と片仮名の二重音字など</td><td align="right">554</td></tr><tr><td align="left">12.1</td><td align="left">2019年</td><td align="left">グルジア語拡張、ハニフィ・ロヒンギャ語、古代ソグド語、ソグド語、ドグラ語など</td><td align="right">62</td></tr><tr><td align="left">13.0</td><td align="left">2020年</td><td align="left">線文字B表意文字、線文字B表意文字補助、キプロス音節文字など</td><td align="right">5,930</td></tr><tr><td align="left">14.0</td><td align="left">2021年</td><td align="left">絵文字、動物、食べ物、衣服、アクティビティなど</td><td align="right">3,058</td></tr><tr><td align="left">15.0</td><td align="left">2022年</td><td align="left">新しいブラーフミー文字、新しいカナダ先住民文字、キプロス文字の新しい文字、追加の音楽記号、トランプの記号など</td><td align="right">4,489</td></tr><tr><td align="left">16.0</td><td align="left"><nobr>2023年</nobr></td><td align="left">古代ペルミ文字、コリヤーク語、契丹小字、契丹大字、タンサ語、カヤーリ語など</td><td align="right">4,192</td></tr></tbody></table></mono><p>Unicodeのバージョンアップは、単に文字を追加するだけでなく、文字コードを取り巻く技術的・社会的な状況の変化に対応するために、様々な改良や修正が行われてきた。例えば、Unicode 2.0ではサロゲートペアの導入により、表現できる文字数が大幅に増加した。Unicode 4.1ではモンゴル文字（ウイグル文字で書かれたモンゴル語）を表記するためにIVS/IVDが導入され、その後は漢字の異体字を扱うための仕組みとしても活用されるようになった。また、Unicode 6.0では絵文字が追加され、コミュニケーションの手段として多様化が進んだ。</p><section class="level3" aria-labelledby="unicodeへの変体仮名の収録"><h3 id="unicodeへの変体仮名の収録">Unicodeへの変体仮名の収録</h3><p>Unicodeに収録されている変体仮名は286文字で、以下の通りである。</p><blockquote>
+<p>𛀁𛀂𛀃𛀄𛀅𛀆𛀇𛀈𛀉𛀊𛀋𛀌𛀍𛀎𛀏𛀐𛀑𛀒𛀓𛀔𛀕𛀖𛀗𛀘𛀙𛀚𛀛𛀜𛀝𛀞𛀟𛀠𛀡𛀢𛀣𛀤𛀥𛀦𛀧𛀨𛀩𛀪𛀫𛀬𛀭𛀮𛀯𛀰𛀱𛀲𛀳𛀴𛀵𛀶𛀷𛀸𛀹𛀺𛀻𛀼𛀽𛀾𛀿𛁀𛁁𛁂𛁃𛁄𛁅𛁆𛁇𛁈𛁉𛁊𛁋𛁌𛁍𛁎𛁏𛁐𛁑𛁒𛁓𛁔𛁕𛁖𛁗𛁘𛁙𛁚𛁛𛁜𛁝𛁞𛁟𛁠𛁡𛁢𛁣𛁤𛁥𛁦𛁧𛁨𛁩𛁪𛁫𛁬𛁭𛁮𛁯𛁰𛁱𛁲𛁳𛁴𛁵𛁶𛁷𛁸𛁹𛁺𛁻𛁼𛁽𛁾𛁿𛂀𛂁𛂂𛂃𛂄𛂅𛂆𛂇𛂈𛂉𛂊𛂋𛂌𛂍𛂎𛂏𛂐𛂑𛂒𛂓𛂔𛂕𛂖𛂗𛂘𛂙𛂚𛂛𛂜𛂝𛂞𛂟𛂠𛂡𛂢𛂣𛂤𛂥𛂦𛂧𛂨𛂩𛂪𛂫𛂬𛂭𛂮𛂯𛂰𛂱𛂲𛂳𛂴𛂵𛂶𛂷𛂸𛂹𛂺𛂻𛂼𛂽𛂾𛂿𛃀𛃁𛃂𛃃𛃄𛃅𛃆𛃇𛃈𛃉𛃊𛃋𛃌𛃍𛃎𛃏𛃐𛃑𛃒𛃓𛃔𛃕𛃖𛃗𛃘𛃙𛃚𛃛𛃜𛃝𛃞𛃟𛃠𛃡𛃢𛃣𛃤𛃥𛃦𛃧𛃨𛃩𛃪𛃫𛃬𛃭𛃮𛃯𛃰𛃱𛃲𛃳𛃴𛃵𛃶𛃷𛃸𛃹𛃺𛃻𛃼𛃽𛃾𛃿𛄀𛄁𛄂𛄃𛄄𛄅𛄆𛄇𛄈𛄉𛄊𛄋𛄌𛄍𛄎𛄏𛄐𛄑𛄒𛄓𛄔𛄕𛄖𛄗𛄘𛄙𛄚𛄛𛄜𛄝𛄞</p>
+</blockquote><p>これらの変体仮名は、追加多言語面（面01）ではなく、追加漢字面（面02）に配置されている。また、「濁点・半濁点付き変体仮名テスト用チャート」に示された濁音および半濁音の変体仮名も存在する。これらの文字コードは、清音の変体仮名の文字コードに濁点もしくは半濁点の文字コードを組み合わせることで表現される。</p><figure><img src="mjhg_test.png" alt="濁点・半濁点付き変体仮名テスト用チャート（「が」の部分）" width="80%"><figcaption aria-hidden="true">濁点・半濁点付き変体仮名テスト用チャート（「が」の部分）</figcaption></figure><p>Unicodeへの収録にあたっては、まず既存の文字データベースやフォントなどを調査し、収録する変体仮名の文字数を特定した。</p><section class="level4" aria-labelledby="unicodeに変体仮名が収録された経緯"><h4 id="unicodeに変体仮名が収録された経緯">Unicodeに変体仮名が収録された経緯</h4><p>変体仮名は、平仮名の異体字であり、現代の日常生活ではほとんど用いられていない。しかし、1947年以前の戸籍には変体仮名で記載されたものが多く存在し、戸籍行政では約200年間、変体仮名をサポートする必要がある。また、歴史的な文献にも変体仮名で記述されたものが多く存在する。これらの文書をコンピュータで処理するためには、変体仮名を文字コードとして符号化することが必要となる。</p><p>変体仮名はUnicode 10.0より前に、文字コード標準（JIS規格やISO規格）に収録されていなかった。しかし、メーンフレームの時代から、国内ベンダー各社は変体仮名を独自に符号化していた。そのため、変体仮名を含む文書を異なるシステム間で交換する場合、文字化けなどの問題が発生することがあった。</p><p>このような状況を改善するため、2015年に変体仮名文字コード標準化の提案が行われた。この提案は、特定分野の文字情報交換における記述性の向上を目指したものであった。その結果、Unicode 10.0で変体仮名が収録されることとなった。</p></section><section class="level4" aria-labelledby="unicodeへの変体仮名の登録時に発生した議論"><h4 id="unicodeへの変体仮名の登録時に発生した議論">Unicodeへの変体仮名の登録時に発生した議論</h4><p>Unicodeへの変体仮名の登録時には、主に文字セットの選定と包摂という2つの観点から議論があった。</p><section class="level5" aria-labelledby="変体仮名文字セットの選定"><h5 id="変体仮名文字セットの選定">変体仮名文字セットの選定</h5><p>変体仮名は、同じ音価を表すものでも、字形が異なるものが多数存在する。そのため、Unicodeに収録する変体仮名の文字セットを選定する際には、どの字形を収録するのか、という問題が発生した。</p><p>この問題に対しては、活版印刷やデジタルフォントから集字し、学術情報交換用変体仮名セットを選定するという方法がとられた。このセットには、変体仮名の機能的使い分けを表現するため、同字母異体も収録されている。学術情報交換用変体仮名セットは、戸籍行政における変体仮名の使用状況も考慮して選定された。</p></section><section class="level5" aria-labelledby="変体仮名の包摂"><h5 id="変体仮名の包摂">変体仮名の包摂</h5><p>変体仮名は平仮名の異体字であるため、既存の平仮名との関係をどのように整理するのかという問題が発生した。</p><p>一般に、文字コード標準化のための文字セットは、解釈に揺れのない安定した集合で、かつ、多数の使用者が合意できる集合でなくてはならない。しかし、変体仮名は、同じ音価を表すものでも多様な字形が存在し、その解釈や使用範囲は時代や地域、個人によって異なる場合がある。このような変体仮名の性質は、安定した文字セットの構築というUnicodeの要件と相反する側面があった。</p><p>Unicodeへの変体仮名の登録時における包摂の問題は、変体仮名を平仮名とは別の文字として扱うことで整理された。これは、変体仮名と平仮名の間には、字形の違いだけでなく、歴史的な背景や使用される文脈の違いもあるためである。</p><p>具体的には変体仮名はUnicodeの追加漢字面（面02）に配置され、平仮名とは異なる符号位置に割り当てられている。これにより、変体仮名と平仮名を明確に区別することが可能となった。</p></section></section></section><section class="level3" aria-labelledby="令和改元時の元号合字の追加"><h3 id="令和改元時の元号合字の追加">「令和」改元時の元号合字の追加</h3><p>新元号「令和」の合字「<jp>㋿</jp>」のUnicodeへの収録は、以下のような経緯で進められた。<br>
+2017年6月16日に「天皇の退位等に関する皇室典範特例法」が公布され、2017年12月13日に2019年4月30日を施行期日とする政令が公布された。Unicode Consortiumは2018年1月25日の時点で、新元号の合字のためにコードポイントU+32FFを予約していた。2019年4月1日の新元号発表後、Unicode 12.1として「令和」の合字が正式にリリースされ、総文字数は137,929となった。合字のコードポイントU+32FFは、明治(<jp>㍾</jp>)、大正(<jp>㍽</jp>)、昭和(<jp>㍼</jp>)、平成(<jp>㍻</jp>)といった従来の元号合字と同様の扱いとなった。</p><section class="level4" aria-labelledby="合字の必要性を巡る議論"><h4 id="合字の必要性を巡る議論">合字の必要性を巡る議論</h4><p>現代のワープロソフトでは漢字2文字の横幅を狭めて1文字分の空間に押し込むことが容易になっており、合字の必要性自体に疑問が投げかけられていた。特に、合字を使用することを前提とした古いシステムがUnicodeを利用しているかという技術的な懸念も存在していた。しかし、従来の元号との一貫性や互換性維持の観点から、新元号でも合字が実装された。</p></section><section class="level4" aria-labelledby="への主要ベンダーの対応"><h4 id="への主要ベンダーの対応"><jp>㋿</jp>への主要ベンダーの対応</h4><p>主要ベンダー各社は2019年の改元に合わせて令和の合字（U+32FF）への対応を進めた。アドビは4月11日までに小塚明朝、小塚ゴシック、源ノ角ゴシックなどの日本語フォントおよびPan-CJKフォントのアップデートを完了した。マイクロソフトは5月1日の改元に合わせてWindowsの各バージョンに更新プログラムを提供したが、MS932（シフトJIS）での対応は見送られた。アップルはUnicode 12.1のリリースに合わせてmacOSのシステムフォントとして令和合字を実装し、各種フォント形式での表示に対応した。各ベンダーは明治(㍾)、大正(㍽)、昭和(㍼)、平成(㍻)と同様の扱いで実装を行い、2019年5月までには主要なプラットフォームでの対応が完了した。</p></section></section></section><section class="level2" aria-labelledby="unicodeを取り巻く論点"><h2 id="unicodeを取り巻く論点">Unicodeを取り巻く論点</h2><p>Unicodeは、世界中の文字を統一的に扱うための重要な基盤技術だが、その一方で、いくつかの論点も存在する。</p><section class="level3" aria-labelledby="セキュリティに関する課題"><h3 id="セキュリティに関する課題">セキュリティに関する課題</h3><p>Unicodeは、非常に多くの文字を収録しているため、その中には悪意のある利用に繋がる可能性のある文字も存在する。例えば、見た目が似ている文字を悪用して、ユーザーを騙したり、システムに侵入したりする攻撃が考えられる。Unicodeを使用する際には、このようなセキュリティリスクを考慮する必要がある。</p></section><section class="level3" aria-labelledby="正しい実装の難しさ"><h3 id="正しい実装の難しさ">正しい実装の難しさ</h3><p>Unicodeは複雑な仕様であるため、ソフトウェア開発者がUnicodeを正しく実装することは容易ではない。文字列の長さの計算、文字の結合、正規化などの処理を適切に行わないと、文字化けやデータの破損などの問題が発生する可能性がある。</p></section><section class="level3" aria-labelledby="データベースにおける課題"><h3 id="データベースにおける課題">データベースにおける課題</h3><p>Unicodeのコードポイントをそのままデータベースに格納する場合、テキストデータのソート方法が課題となる。Unicodeでは、Unicode照合と呼ばれるコードポイントのソート順序を定義しているが、データベースにおける照合のサポートは、まだ十分ではない。また、言語によっては、単語や文字のソート順序について合意が得られていない場合があり、標準的な照合の確立が課題となっている。</p></section><section class="level3" aria-labelledby="既存のエンコーディングとの互換性"><h3 id="既存のエンコーディングとの互換性">既存のエンコーディングとの互換性</h3><p>Unicodeは、既存の文字エンコーディングとの互換性を維持するために、多くの妥協を強いられてきた。既存のエンコーディングとの完全な「ラウンドトリップエンコーディング」を維持できることが絶対に重要だ。そうしないと、エンコーディングの混乱を一掃することはできない。その結果、Unicodeには、一部の専門家から見て疑問視されるような文字や設計上の選択が含まれているという指摘もある。</p></section></section><section class="level2" aria-labelledby="unicodeの将来展望"><h2 id="unicodeの将来展望">Unicodeの将来展望</h2><p>Unicodeは、今後も進化を続け、より多くの文字や記号を収録し、機能を拡張していくことが予想される。Unicodeコンソーシアムは、絶滅危惧言語や先住民族の言語の保護にも力を入れており、これらの言語をUnicodeに収録することで、デジタル世界における言語の多様性を維持することを目指している。</p><p>また、Unicodeは、拡張現実 (AR) や仮想現実 (VR) 、機械学習などの新しい技術にも対応していく必要がある。これらの技術の発展に伴い、Unicodeは、より複雑な文字や記号を表現する必要性が出てくる可能性がある。</p><p>Unicodeの将来は、技術的な進化だけでなく、社会的なニーズの変化にも大きく影響される。グローバリゼーションの進展、多言語化の進展、文化的多様性の尊重など、Unicodeを取り巻く社会的な状況の変化に対応していくことが、Unicodeの将来にとって重要だ。</p><p>Unicodeと関連標準の開発において進行中のプロジェクトは多数ある。Unicodeエンコーディングには、新しい文字とスクリプトが追加され続けている。また、Unicode Character Databaseとそれに関連する標準では、プロパティとアルゴリズムが追加されている。</p><p>Unicode Technical Standard (UTS) #55「Unicode Source Code Handling」は、ソースコードにおける文字の偽装攻撃を防ぐための新しい技術仕様である。この仕様は、キリル文字やラテン文字など、視覚的に区別が困難な文字を使用した識別子の偽装や、双方向テキストの制御文字を悪用した攻撃（Trojan Source）などへの対策を定めている。</p><p>2024年1月に公開された第2版では、プログラミング言語設計者や開発環境開発者向けのガイダンスが提供され、ICUライブラリを通じて実装されている。また、UAX #9（双方向アルゴリズム）やUAX #31（識別子と構文）など、関連する仕様も同時に更新された。</p></section><section class="level2" aria-labelledby="unicodeへ文字の追加"><h2 id="unicodeへ文字の追加">Unicodeへ文字の追加</h2><p>Unicodeは、現代の文字だけでなく、古代の文字や歴史的な文字、数学記号、絵文字なども含んでいる。いわば、Unicodeは「文字とコードポイントの対応表」のようなものであり、世界中の文字に固有の番号を割り当てることで、コンピュータでの文字処理を可能にしている。</p><section class="level3" aria-labelledby="unicodeコンソーシアム"><h3 id="unicodeコンソーシアム">Unicodeコンソーシアム</h3><p>Unicodeの開発・管理を行っているのは、Unicodeコンソーシアムという非営利団体である。Unicodeコンソーシアムは、Apple、IBM、Microsoft、Googleなど、世界の主要なIT企業や学術機関が参加しており、Unicode規格の策定、改訂、普及活動などを行っている 5。</p></section><section class="level3" aria-labelledby="unicodeへの文字追加フロー"><h3 id="unicodeへの文字追加フロー">Unicodeへの文字追加フロー</h3><p>Unicodeへの文字追加は、誰でも提案することができる。新しい文字の追加を希望する個人や団体は、Unicodeコンソーシアムに提案書を提出する必要がある。提案書には、文字の形状、読み方、用途、使用されている地域・文化圏などの情報に加え、文字の必要性や既存の文字との違いを明確に示す必要がある。</p><p>Unicodeへの文字追加は、以下のフローに従って行われる。</p><ol>
+<li><strong>提案</strong>: 新しい文字の追加を提案する。提案は、Unicodeコンソーシアムのウェブサイトから提出することができる。提案書には、文字に関する詳細な情報と、その文字が必要である理由を記述する必要がある。  </li>
+<li><strong>評価</strong>: Unicodeコンソーシアムの専門家委員会が、提案された文字を評価する。評価基準には、文字の必要性、既存の文字との重複、文字の安定性などが含まれる 1。専門家委員会は、必要に応じて追加情報を要求したり、提案者に修正を依頼したりする。  </li>
+<li><strong>承認</strong>: 専門家委員会の評価に基づき、Unicode技術委員会が文字の追加を承認する。承認された文字は、Unicode規格に追加されることが決定する。  </li>
+<li><strong>登録</strong>: 承認された文字は、Unicode文字データベースに登録される。Unicode文字データベースは、Unicodeに含まれるすべての文字と、そのコードポイント、文字名などの情報を格納したデータベースである。  </li>
+<li><strong>公開</strong>: 新しいUnicode規格の一部として、追加された文字が公開される。Unicode規格は、定期的に改訂され、新しい文字が追加される。</li>
+</ol></section><section class="level3" aria-labelledby="unicodeに文字が収録される基準"><h3 id="unicodeに文字が収録される基準">Unicodeに文字が収録される基準</h3><p>Unicodeに文字が収録される基準は、以下の通りである。</p><ul>
+<li><strong>明確な識別性</strong>: 他の文字と明確に区別できること。  </li>
+<li><strong>実用性</strong>: 実際に使用されている、または使用される可能性が高いこと。  </li>
+<li><strong>安定性</strong>: 文字の形状や意味が安定していること。  </li>
+<li><strong>非重複性</strong>: 既存のUnicode文字と重複しないこと。</li>
+</ul></section><section class="level3" aria-labelledby="unicodeの構造"><h3 id="unicodeの構造">Unicodeの構造</h3><p>Unicodeは、17の面に分割されている。各面には、65,536個のコードポイントを割り当てることができる。</p><sans>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th align="left">面 / 符号位置</th><th align="left">名称</th><th align="left">収録されている主な文字</th></tr></thead><tbody><tr><td align="left">第0面 (U+0000 - U+FFFF)</td><td align="left">BMP: Basic Multilingual Plane <br> 基本多言語面</td><td align="left">基本的な文字</td></tr><tr><td align="left">第1面 (U+10000 - U+1FFFF)</td><td align="left">SMP: Supplementary Multilingual Plane <br> 追加多言語面</td><td align="left">古代文字や記号・絵文字類など</td></tr><tr><td align="left">第2面 (U+20000 - U+2FFFF)</td><td align="left">SIP: Supplementary Ideographic Plane <br> 追加漢字面</td><td align="left">漢字専用領域</td></tr><tr><td align="left">第3面 (U+30000 - U+3FFFF)</td><td align="left">TIP: Tertiary Ideographic Plane 第三漢字面</td><td align="left">追加漢字面に入りきらなかった漢字。また、将来的には古代漢字や甲骨文字などが収録される予定</td></tr><tr><td align="left">第4面 - 第13面 (U+40000 - U+DFFFF)</td><td align="left">/  /</td><td align="left">未使用（将来どのような目的で使用するのかすら決まっていない）</td></tr><tr><td align="left">第14面 (U+E0000 - U+EFFFF)</td><td align="left">SSP: Supplementary Special-purpose Plane <br> 追加特殊用途面</td><td align="left">制御コード専用領域</td></tr><tr><td align="left">第15面 - 第16面 (U+F0000 - U+10FFFF)</td><td align="left">PUP: Private Use Plane 私用面</td><td align="left">BMPの U+E000 - U+F8FF の領域の拡張</td></tr></tbody></table></sans></section><section class="level3" aria-labelledby="cjk統合漢字における字形を越えた包摂"><h3 id="cjk統合漢字における字形を越えた包摂">CJK統合漢字における字形を越えた包摂</h3><p>各国の漢字において、Unicodeに収録されるものと収録されていないものがあるのは、以下の理由による。</p><ul>
+<li><strong>漢字統合</strong>: Unicodeでは、微細な差異はあっても本質的に同じ文字であれば、一つの番号を当てる方針で各国・各社の文字コードの統合を図っている 1。これを漢字統合（Han Unification）という。漢字統合は、中国、日本、韓国、台湾など、漢字を使用する国々の間で、共通の文字コード体系を構築するために実施された。しかし、漢字統合によって、各国で独自に発展してきた漢字文化や、漢字の字体、意味、用法などの違いが失われる可能性があるという批判もある。</li>
+<li><strong>文字の必要性</strong>: Unicodeに収録される文字は、世界中で使用される文字であることが求められる。そのため、特定の国や地域でのみ使用される漢字は、Unicodeに収録されない場合がある。  </li>
+<li><strong>文字の安定性</strong>: Unicodeに収録される文字は、形状や意味が安定している必要がある。そのため、歴史的な文献にのみ出現する漢字などは、Unicodeに収録されない場合がある。</li>
+</ul><p>CJK統合漢字のベースとなった主な文字集合は、中国（C）の GB 2312、台湾（C）の CNS1,2,14 面、日本（J）の JIS X 0208 と JIS X 0212 、韓国（K）の KS C 5601 である。これらの文字集合を統合する際、字形的に同一もしくは些細な字形差と認められる文字は、同じコードポイントに割り振ることで、Unicode 1.0.1 時点で20,902という数にまとめられた。</p></section></section><section class="level2" aria-labelledby="漢字を追加する場合の方法"><h2 id="漢字を追加する場合の方法">漢字を追加する場合の方法</h2><p>漢字を追加する場合、以下の3つの方法がある。</p><ul>
+<li><strong>コードポイントの追加</strong>: 新しいコードポイントを割り当てる方法。Unicodeの文字領域に空きがある場合に用いられる。  </li>
+<li><strong>水平拡張</strong>: 既存の文字コード規格に新しい漢字を追加し、Unicodeと対応付ける方法。日本の場合は、JIS X 0213の改訂などがこれにあたる。  </li>
+<li><strong>IVD登録</strong>: 異体字セレクタ (IVS) を用いて、既存の漢字の異体字として登録する方法。IVSは、漢字の微妙な字体差を記述するための仕組みである。</li>
+</ul><section class="level3" aria-labelledby="unicodeとcjk統合漢字"><h3 id="unicodeとcjk統合漢字">UnicodeとCJK統合漢字</h3><p>Unicodeにおける漢字の扱いは、CJK統合漢字を中心に展開されている。CJK統合漢字は、中国、日本、韓国で共通して使用される漢字を統合したものであり、Unicodeの主要な構成要素の一つである。CJK統合漢字は、CJK-JRG（中国・日本・韓国の共同作業部会）において作業が行われた。</p><p>CJK統合漢字は、Unicodeの第0面（基本多言語面）のU+4E00からU+9FFFに収録されている。CJK統合漢字には、約2万字の漢字が収録されており、中国、日本、韓国のいずれの言語でも使用することができる。</p></section><section class="level3" aria-labelledby="課題と展望"><h3 id="課題と展望">課題と展望</h3><p>Unicodeは、世界中の文字を統一的に扱うための重要な規格であるが、いくつかの課題も抱えている。</p><ul>
+<li><strong>漢字統合による文化的な影響</strong>: 漢字統合は、異なる文化圏で異なる意味や用法を持つ漢字を同一視してしまう可能性があり、文化的な多様性を損なう可能性があるという指摘がある 11。  </li>
+<li><strong>IVSの普及</strong>: IVSは、漢字の微妙な字体差を表現するための有効な手段であるが、IVSに対応したフォントやアプリケーションはまだ十分に普及していない。IVSの普及を促進するためには、フォントベンダーやアプリケーション開発者への働きかけが必要である。  </li>
+<li><strong>新しい文字の追加</strong>: Unicodeは、常に進化し続けており、新しい文字が追加されている。しかし、新しい文字を追加する際には、既存の文字との整合性や、文字の安定性などを考慮する必要がある。</li>
+</ul></section></section><section class="level2" aria-labelledby="まとめ"><h2 id="まとめ">まとめ</h2><p>Unicodeは、世界中の文字を統一的に扱うための重要な基盤技術であり、インターネットの普及やグローバリゼーションの進展に大きく貢献してきた。Unicodeが登場したことにより、言語の壁を越えたコミュニケーションが可能になり、情報共有が促進された。</p><p>しかし、Unicodeは、単なる技術的な標準ではない。Unicodeは、文化的多様性を尊重し、世界中の人々がデジタル世界で平等にアクセスし、参加できるための基盤でもある。Unicodeの進化は、技術的な進歩だけでなく、社会的なニーズや価値観の変化を反映したものであり、今後も、多様性と包容性を重視した方向に進展していくことが期待される。</p></section></section>
+</body>
+</html>
