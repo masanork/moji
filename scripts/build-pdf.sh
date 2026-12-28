@@ -84,10 +84,15 @@ if [[ -f /usr/share/fonts/opentype/unifont/unifont_upper.otf ]]; then
   )
 fi
 
+AUDIT_FLAGS=(--audit-glyphs)
+if [[ "${FAIL_ON_MISSING_GLYPHS:-0}" == "1" ]]; then
+  AUDIT_FLAGS=(--fail-on-missing-glyphs)
+fi
+
 exec "$SORANE_TYPESET" \
   "${FONT_ARGS[@]}" \
   --highlight \
-  --audit-glyphs \
+  "${AUDIT_FLAGS[@]}" \
   --title "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装" \
   --lang ja \
   -o "$OUT_PDF" \
