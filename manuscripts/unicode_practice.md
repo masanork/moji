@@ -4,7 +4,7 @@
 
 ## プログラミング言語別の文字コード対応
 
-現代の主要言語はいずれもUnicodeに対応しているが、「文字列の内部表現」と「`length`や部分文字列切出しの単位」は言語ごとに大きく異なる。特に**「UTF-16符号単位」「コードポイント単位」「書記素クラスタ（見た目上の1文字）単位」**の3つの粒度の違いを混同すると、追加面漢字（「𠮷」「𠮟」）やIVS（「葛󠄂」）を破損させる深刻なバグを引き起こす。
+現代の主要言語はいずれもUnicodeに対応しているが、「文字列の内部表現」と「`length`や部分文字列切出しの単位」は言語ごとに大きく異なる。特に<strong>「UTF-16符号単位」「コードポイント単位」「書記素クラスタ（見た目上の1文字）単位」</strong>の3つの粒度の違いを混同すると、追加面漢字（「𠮷」「𠮟」）やIVS（「葛󠄂」）を破損させる深刻なバグを引き起こす。
 
 ### 主要言語の文字列モデル比較
 
@@ -24,7 +24,7 @@
 
 C/C++は文字コードを低レベルに扱う言語であり、型ごとに役割が異なる。`char`（1バイト、UTF-8格納可）、C++20/C23で追加されたUTF-8専用の`char8_t`、UTF-16符号単位の`char16_t`、UTF-32コードポイントの`char32_t`に加え、処理系依存の`wchar_t`（Windowsでは2バイトUTF-16、UNIX系では4バイトUTF-32）がある。なお、UTF-8では追加面の文字を直接4バイトで表現するためサロゲートペアは使わない。
 
-標準ライブラリの`<codecvt>`はC++17で非推奨、C++26で削除されたため、文字コード変換やIVSを含む書記素クラスタ処理には**ICU（International Components for Unicode）**や`iconv`を用いるのが実務標準である。
+標準ライブラリの`<codecvt>`はC++17で非推奨、C++26で削除されたため、文字コード変換やIVSを含む書記素クラスタ処理には<strong>ICU（International Components for Unicode）</strong>や`iconv`を用いるのが実務標準である。
 
 ### Java
 
@@ -34,7 +34,7 @@ Javaの`String`は概念上UTF-16である（Java 9以降はラテン文字の�
 
 ### C#（.NET）
 
-C#の`string`もUTF-16であり、`Length`や`Substring()`はJavaと同じくUTF-16符号単位で動作する。コードポイント単位の処理には.NET Core 3.0以降で追加された**`System.Text.Rune`**を、IVS・結合文字・絵文字を含む書記素クラスタ（UAX #29 Extended Grapheme Cluster）単位の分割・計測には**`System.Globalization.StringInfo`**（**.NET 5以降**でIVSおよびZWJ絵文字に完全対応）を用いる。
+C#の`string`もUTF-16であり、`Length`や`Substring()`はJavaと同じくUTF-16符号単位で動作する。コードポイント単位の処理には.NET Core 3.0以降で追加された<strong><code>System.Text.Rune</code></strong>を、IVS・結合文字・絵文字を含む書記素クラスタ（UAX #29 Extended Grapheme Cluster）単位の分割・計測には<strong><code>System.Globalization.StringInfo</code></strong>（**.NET 5以降**でIVSおよびZWJ絵文字に完全対応）を用いる。
 
 なお、.NET Frameworkから.NET 5以降へ移行する際、Shift_JIS（CP932）やEUC-JPを`Encoding.GetEncoding("shift_jis")`で取得するには、起動時に`Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);`の登録が必須となる点に注意が必要である。
 
@@ -48,13 +48,13 @@ Python 3の`str`型はUnicodeコードポイント列を抽象化している。
 
 Rubyは単一の内部エンコーディングへ変換するのではなく、文字列オブジェクトごとにエンコーディング情報を保持する**CSI（Code Set Independent）モデル**を採用している（既定エンコーディングはUTF-8）。`String#length`はコードポイント数を、`String#bytesize`はバイト数を返す。
 
-Ruby 2.5以降では標準メソッド**`String#grapheme_clusters`**が提供されており、`"葛󠄂城市".grapheme_clusters`のように呼び出すだけで、サロゲートペアやIVS・結合文字を壊さずに見た目上の1文字単位で安全に分割・計測できる。なお、`String#unicode_normalize`はNFC/NFD/NFKC/NFKDを実行するものであり、IVSを正規化・除去する機能ではない（むしろCJK互換漢字を含む文字列への適用は意図せぬ字形変化を招く点に留意すべきである）。
+Ruby 2.5以降では標準メソッド<strong><code>String#grapheme_clusters</code></strong>が提供されており、`"葛󠄂城市".grapheme_clusters`のように呼び出すだけで、サロゲートペアやIVS・結合文字を壊さずに見た目上の1文字単位で安全に分割・計測できる。なお、`String#unicode_normalize`はNFC/NFD/NFKC/NFKDを実行するものであり、IVSを正規化・除去する機能ではない（むしろCJK互換漢字を含む文字列への適用は意図せぬ字形変化を招く点に留意すべきである）。
 
 ### JavaScript / TypeScript
 
 ブラウザ・Node.js・Deno・Electron・Tauriのすべてで、JavaScriptの`string`はUTF-16符号単位列として定義されている。そのため、`"𠮷野家".length`は`4`（`"𠮷"`が2符号単位）、`"葛󠄂城市".length`は`5`（`"葛󠄂"`が基底1＋IVS2＝3符号単位）となる。
 
-スプレッド構文（`[...text]`）や`Array.from(text)`は**コードポイント単位**で反復するためサロゲートペア（`"𠮷"`）は保てるが、**IVS（`"葛󠄂"`）を基底文字とセレクタに分離してしまう**。したがって、`Array.from(text).reverse().join("")`のようなコードはIVSを破壊するバグとなる。IVSや結合文字を正しく扱うには、標準APIの**`Intl.Segmenter`**を用いて書記素クラスタ単位で処理する。
+スプレッド構文（`[...text]`）や`Array.from(text)`は**コードポイント単位**で反復するためサロゲートペア（`"𠮷"`）は保てるが、**IVS（`"葛󠄂"`）を基底文字とセレクタに分離してしまう**。したがって、`Array.from(text).reverse().join("")`のようなコードはIVSを破壊するバグとなる。IVSや結合文字を正しく扱うには、標準APIの<strong><code>Intl.Segmenter</code></strong>を用いて書記素クラスタ単位で処理する。
 
 ```javascript
 const city = "葛󠄂城市"; // 葛(U+845B) + VS19(U+E0102) + 城 + 市
@@ -84,7 +84,7 @@ console.log(graphemes.length);  // 3 (見た目上の文字数)
 
 ### 現場のエンドユーザーコンピューティング（EUC）環境
 
-自治体や官公庁の業務現場では、基幹システムから出力したCSVや帳票データを職員が自ら加工する**エンドユーザーコンピューティング（EUC）**環境が広く利用されている（※文字コードの`EUC-JP`とはまったく別の用語である）。これら現場ツールにおける文字コードの落とし穴を正確に把握しておくことは、データ破損事故を防ぐ上で極めて重要である。
+自治体や官公庁の業務現場では、基幹システムから出力したCSVや帳票データを職員が自ら加工する<strong>エンドユーザーコンピューティング（EUC）</strong>環境が広く利用されている（※文字コードの`EUC-JP`とはまったく別の用語である）。これら現場ツールにおける文字コードの落とし穴を正確に把握しておくことは、データ破損事故を防ぐ上で極めて重要である。
 
 #### Windowsバッチファイル（`cmd.exe`）
 
@@ -92,7 +92,7 @@ NTFSファイルシステム自体はファイル名をUTF-16で保持してい�
 
 #### PowerShell
 
-PowerShellはWindows標準の強力な自動化環境だが、**Windows PowerShell 5.1（OS標準搭載）**と**PowerShell 7以降（クロスプラットフォーム版）**で文字コードの既定挙動が大きく異なる点に最大限の注意が必要である。
+PowerShellはWindows標準の強力な自動化環境だが、<strong>Windows PowerShell 5.1（OS標準搭載）</strong>と<strong>PowerShell 7以降（クロスプラットフォーム版）</strong>で文字コードの既定挙動が大きく異なる点に最大限の注意が必要である。
 
 * **既定エンコーディングの違い**：PowerShell 5.1では`Get-Content`/`Set-Content`がシステムのANSIコードページ（CP932）、`Out-File`やリダイレクト（`>`）がUTF-16 LE（BOM付き）を既定とする。一方、**PowerShell 7以降ではすべてのコマンドレットがUTF-8（BOMなし）を既定**とする。なお、`-Encoding Unicode`は「ANSIコードページ」ではなく**UTF-16 LE**を意味する（ANSIを指定したい場合はPS 5.1では`Default`、PS 7では`ansi`またはコードページ番号を指定する）。
 * **メモリ内部表現とサロゲートペア・IVS**：PowerShellの文字列は.NETの`System.String`（UTF-16）であるため、**`("𠮷").Length`は`2`、`("葛󠄂").Length`は`3`を返し、`Substring(0, 1)`はサロゲートペアやIVSを破壊する**。書記素クラスタ単位で安全に文字数計測・分割を行うには、PowerShell 7（.NET 5+）上で`[System.Globalization.StringInfo]`を利用する必要がある。

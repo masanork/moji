@@ -1,0 +1,39 @@
+[publication]
+title = "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装"
+author = "楠 正憲"
+lang = "ja"
+size = "JIS-B5"
+margin = "20mm 18mm 22mm 18mm"
+writing_mode = "horizontal"
+theme = "theme/print.css"
+output = "moji.pdf"
+toc = true
+toc_title = "目次"
+spread = true
+inline_footnotes = true
+sectionize = true
+allow_safe_html = true
+target_counter_pages = true
+
+entries = [
+  "manuscripts/cover.md",
+  "manuscripts/toc.md",
+  "manuscripts/intro.md",
+  "manuscripts/basic.md",
+  "manuscripts/char_origin.md",
+  "manuscripts/char_history.md",
+  "manuscripts/code_history.md",
+  "manuscripts/code_modern.md",
+  "manuscripts/unicode_history.md",
+  "manuscripts/unicode_tech.md",
+  "manuscripts/asia_kanji.md",
+  "manuscripts/unicode_impl.md",
+  "manuscripts/unicode_practice.md",
+  "manuscripts/code_ops.md",
+  "manuscripts/unification.md",
+  "manuscripts/code_incident.md",
+  "manuscripts/code_ai.md",
+  "manuscripts/backstage.md",
+  "manuscripts/end.md",
+  "manuscripts/colophon.md",
+]

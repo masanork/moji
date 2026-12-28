@@ -20,13 +20,13 @@ Windows 3.0以前のMS-DOS時代は、NEC PC-98シリーズやIBM DOS/Vなどメ
 | Windows NT 4.0（1996年） | Unicode 2.0（UCS-2） | 非対応 | 非対応 | JIS X 0208-1990 |
 | Windows 2000（2000年） | Unicode 2.1/3.0（UTF-16） | 限定的 | 非対応 | Unicode経由でJIS X 0212対応 |
 | Windows XP（2001年） | Unicode 3.0/3.1（UTF-16） | 対応（要設定/フォント） | 非対応 | Unicode経由でJIS X 0212対応 |
-| Windows Vista（2007年一般発売） | Unicode 4.1/5.0（UTF-16） | 対応 | 非対応 | **JIS X 0213:2004（JIS2004字形）**標準化、メイリオ導入 |
+| Windows Vista（2007年一般発売） | Unicode 4.1/5.0（UTF-16） | 対応 | 非対応 | <strong>JIS X 0213:2004（JIS2004字形）</strong>標準化、メイリオ導入 |
 | Windows 7（2009年） | Unicode 5.1/5.2（UTF-16） | 対応 | 限定的対応 | DirectWrite等でIVS描画に対応開始 |
 | Windows 8 / 8.1（2012〜2013年） | Unicode 6.0〜6.3（UTF-16） | 対応 | 標準対応 | MS-IMEからのIVS入力・描画を強化 |
 | Windows 10（2015年〜） | Unicode 7.0〜13.0（UTF-16） | 対応 | 標準対応 | 1803でUTF-8ベータ設定、1903でメモ帳既定UTF-8化・アプリ単位UTF-8マニフェスト推奨 |
 | Windows 11（2021年〜） | Unicode 13.0〜16.0＋（UTF-16） | 対応 | 標準対応 | 継続更新。UTF-8マニフェストによるネイティブUTF-8対応を推進 |
 
-Windows 10 バージョン1903（2019年）以降では、メモ帳の既定エンコーディングがCP932から**UTF-8（BOMなし）**へ切り替わり、アプリケーションマニフェストに`<activeCodePage>UTF-8</activeCodePage>`を宣言することでANSI API経由でもUTF-8を扱う方法がMicrosoftから正式に推奨されている。
+Windows 10 バージョン1903（2019年）以降では、メモ帳の既定エンコーディングがCP932から<strong>UTF-8（BOMなし）</strong>へ切り替わり、アプリケーションマニフェストに`<activeCodePage>UTF-8</activeCodePage>`を宣言することでANSI API経由でもUTF-8を扱う方法がMicrosoftから正式に推奨されている。
 
 #### Windows VistaのJIS2004字形変更とIVS導入の教訓
 
@@ -47,13 +47,13 @@ Appleの旧Classic Mac OS（漢字Talk〜Mac OS 9）では、Shift_JISを独自�
 
 macOSとiOSの文字コード実装には、レイヤーごとの重要な特徴がある。
 
-* **ファイルシステム層（UTF-8とHFS+ NFD問題）**：POSIX層およびファイル名はUTF-8で扱われる。かつての標準ファイルシステムであった**HFS+**では、ファイル名にApple独自の**NFD（正規分解）**が自動適用されていたため、濁音・半濁音を含む日本語ファイル名（「が」→`か`＋`U+3099`）をWindowsやLinuxへ転送すると濁点が分離する問題が多発した。2017年のmacOS High Sierra以降標準となった**APFS**は、保存時に正規化を行わない**正規化保存（Normalization-Preserving）**方式へ移行しているが、旧HFS+ボリュームや一部API・アーカイブ経由でNFDファイル名が流入するケースは今なお残る。
+* **ファイルシステム層（UTF-8とHFS+ NFD問題）**：POSIX層およびファイル名はUTF-8で扱われる。かつての標準ファイルシステムであった<strong>HFS+</strong>では、ファイル名にApple独自の<strong>NFD（正規分解）</strong>が自動適用されていたため、濁音・半濁音を含む日本語ファイル名（「が」→`か`＋`U+3099`）をWindowsやLinuxへ転送すると濁点が分離する問題が多発した。2017年のmacOS High Sierra以降標準となった**APFS**は、保存時に正規化を行わない<strong>正規化保存（Normalization-Preserving）</strong>方式へ移行しているが、旧HFS+ボリュームや一部API・アーカイブ経由でNFDファイル名が流入するケースは今なお残る。
 * **フレームワーク・言語層**：Objective-Cの`NSString`およびCore Foundationの`CFString`は概念上UTF-16ベースだが、**Swift 5（2019年）以降の`String`型は内部表現をネイティブUTF-8へ刷新**し、文字単位も書記素クラスタ（Extended Grapheme Cluster）として扱う。
 * **フォントとIVS**：高品質なヒラギノ系フォントが標準搭載されており、CoreTextおよび日本語IMを通じてIVS表示・入力に高い水準で対応している。
 
 ### Linux / UNIX（POSIX）
 
-公共情報システムのサーバー基盤・クラウドネイティブ環境の中核を占めるLinuxでは、1990年代〜2000年代初頭のEUC-JP主流時代を経て、現在では**UTF-8ロケール（`ja_JP.UTF-8`／`C.UTF-8`）**が全面的に標準となっている。
+公共情報システムのサーバー基盤・クラウドネイティブ環境の中核を占めるLinuxでは、1990年代〜2000年代初頭のEUC-JP主流時代を経て、現在では<strong>UTF-8ロケール（<code>ja_JP.UTF-8</code>／<code>C.UTF-8</code>）</strong>が全面的に標準となっている。
 
 Linuxのファイルシステム（ext4、XFS等）はファイル名を単なるバイト列（`/`と`NUL`以外）として**正規化せずそのまま保存**する。そのため、macOS（HFS+由来）からアップロードされたNFDファイル名と、Windows/Linux由来のNFCファイル名が同一ディレクトリ内に別ファイルとして共存してしまう現象が起こりうる。テキスト処理基盤としてはglibc、ICU、Fontconfig、HarfBuzzが中核を担い、システムフォントにはNoto Sans/Serif CJK JPやIPA系フォントが広く用いられる。
 
@@ -64,17 +64,17 @@ Linuxのファイルシステム（ext4、XFS等）はファイル名を単な�
 
 ## フォント描画・OpenType・PDFにおける実装
 
-OSやブラウザがUnicodeの符号列を画面や紙面に描画するまでには、**テキストシェーピング（Text Shaping）**と呼ばれる重要な処理が介在する。現代ではオープンソースの**HarfBuzz**（Linux、Android、Chrome、Firefox、LibreOffice、`sorane-typeset`等）、Windowsの**DirectWrite**、macOS/iOSの**CoreText**がこれを担っている。
+OSやブラウザがUnicodeの符号列を画面や紙面に描画するまでには、<strong>テキストシェーピング（Text Shaping）</strong>と呼ばれる重要な処理が介在する。現代ではオープンソースの**HarfBuzz**（Linux、Android、Chrome、Firefox、LibreOffice、`sorane-typeset`等）、Windowsの**DirectWrite**、macOS/iOSの**CoreText**がこれを担っている。
 
 テキストシェーピングエンジンは、OpenTypeフォント内部の以下のテーブルを参照してグリフを決定・配置する。
 
-* **`cmap`テーブル**：Unicodeコードポイントからフォント内のグリフID（GID）への対応表。BMP用のFormat 4、追加面（SIP/TIP等）用のFormat 12に加え、IVS/SVSシーケンスを専用グリフへ写像するための**Format 14（Unicode Variation Sequences）**が行政事務標準文字の異体字表示の要となる。
+* **`cmap`テーブル**：Unicodeコードポイントからフォント内のグリフID（GID）への対応表。BMP用のFormat 4、追加面（SIP/TIP等）用のFormat 12に加え、IVS/SVSシーケンスを専用グリフへ写像するための<strong>Format 14（Unicode Variation Sequences）</strong>が行政事務標準文字の異体字表示の要となる。
 * **`GSUB`テーブル**：字形置換ルールを定義するテーブル。HTMLの`lang`属性に応じた地域字形切替（`locl`）、JIS90/JIS2004字形切替（`jp90`/`jp04`）、縦書き用字形（`vert`）、ルビ用字形（`ruby`）、合字（`liga`）などを制御する。
 * **`GPOS`テーブル**：カーニングや結合文字（濁点・アクセント記号）の精密な位置調整（マーク配置）を担う。
 
 ### PDFにおける文字コードと`/ToUnicode` CMap
 
-公共情報システムでは住民票の写しや通知書、公文書などをPDFで出力する機会が極めて多い。PDFは本質的に「グリフIDと描画座標の記録」であるため、フォント埋め込み時にグリフIDから元のUnicode文字列（サロゲートペアやIVSを含む）へ逆引きする**`/ToUnicode` CMap**が正しく生成されていないと、「見た目は正しく印刷されるのに、PDF上でテキスト検索やコピー＆ペーストを行うと文字化け・欠落する」という深刻な障害が生じる。また、公文書の長期保存（PDF/A）やアクセシビリティ（PDF/UA）を満たす上でも、組版・帳票エンジンがFormat 14 IVSと正確な`/ToUnicode` CMapを出力できるかを事前に検証する必要がある。
+公共情報システムでは住民票の写しや通知書、公文書などをPDFで出力する機会が極めて多い。PDFは本質的に「グリフIDと描画座標の記録」であるため、フォント埋め込み時にグリフIDから元のUnicode文字列（サロゲートペアやIVSを含む）へ逆引きする<strong><code>/ToUnicode</code> CMap</strong>が正しく生成されていないと、「見た目は正しく印刷されるのに、PDF上でテキスト検索やコピー＆ペーストを行うと文字化け・欠落する」という深刻な障害が生じる。また、公文書の長期保存（PDF/A）やアクセシビリティ（PDF/UA）を満たす上でも、組版・帳票エンジンがFormat 14 IVSと正確な`/ToUnicode` CMapを出力できるかを事前に検証する必要がある。
 
 ## データベース（RDBMS）における文字コード実装
 
@@ -84,7 +84,7 @@ OSやブラウザがUnicodeの符号列を画面や紙面に描画するまで�
 |---|---|---|---|
 | **Oracle Database** | `AL32UTF8` | 既定は`BYTE`（`NLS_LENGTH_SEMANTICS=CHAR`でもIVS付き1漢字は**2文字・7〜8バイト**消費） | 旧`UTF8`（CESU-8互換）はサロゲートペア非推奨。必ず`AL32UTF8`を選定 |
 | **PostgreSQL** | `UTF8` | **コードポイント数**（IVS付き1漢字は2文字分）。バイト上限超過にも留意 | glibcロケール更新によるインデックス破損に注意。**ICU照合順序**（`ja-x-icu`等）の活用を推奨 |
-| **MySQL / MariaDB** | `utf8mb4` | **コードポイント数** | **`utf8`（`utf8mb3`）は最大3バイトでBMP外漢字（𠮷・𠮟）・IVS・絵文字が保存不可！**また`utf8mb4_0900_ai_ci`は「は/ば/ぱ」を同一視するため、厳密比較には`utf8mb4_ja_0900_as_cs`や`utf8mb4_bin`を選定 |
+| **MySQL / MariaDB** | `utf8mb4` | **コードポイント数** | <strong><code>utf8</code>（<code>utf8mb3</code>）は最大3バイトでBMP外漢字（𠮷・𠮟）・IVS・絵文字が保存不可！</strong>また`utf8mb4_0900_ai_ci`は「は/ば/ぱ」を同一視するため、厳密比較には`utf8mb4_ja_0900_as_cs`や`utf8mb4_bin`を選定 |
 | **SQL Server** | `NVARCHAR`（UTF-16）または`VARCHAR`＋`_UTF8` | `NVARCHAR(n)`はUTF-16符号単位数（BMP外漢字は2、IVS付きは3〜4）、`_UTF8`はバイト数 | **`_SC`（Supplementary Characters）照合順序**を指定しないと、`LEN()`や`SUBSTRING()`がサロゲートペアを分断する |
 
 いずれのRDBMSにおいても、**「氏名15文字だから`VARCHAR(15)`」といった従来設計は破綻する**。行政事務標準文字では1漢字が最大2コードポイント（基底文字＋IVS）、UTF-8で最大8バイト、UTF-16で最大4符号単位を消費しうるため、カラム長には十分な余裕を持たせ、論理上の文字数検証はアプリケーション側で書記素クラスタ単位で行う設計が不可欠である。
@@ -96,7 +96,7 @@ OSやブラウザがUnicodeの符号列を画面や紙面に描画するまで�
 ### 汎用機・Windows EUDC・私用領域（PUA）
 
 * **汎用機時代の独自外字**：IBM（IBM漢字拡張文字）、富士通（JEF拡張外字）、日立（KEIS外字）、NEC（JIPS拡張外字）、NTT（DIPS外字）はいずれもベンダー固有の外字領域を備えていたが、異機種間での互換性がなく、自治体システム移行における最大の障壁となった。
-* **Windowsの外字エディター（EUDC）**：ユーザーが独自グリフを作成し、CP932の外字領域（Unicodeの`U+E000`〜`U+E757`に対応、1,880字）やUnicode私用領域（`U+E000`〜`U+F8FF`）へ割り当て、レジストリのフォントリンク設定で表示する仕組みである。なお1996年には国内主要ベンダーによる**XKP（Windows NT 漢字処理技術協議会）**が発足し、約3,000字の「統一外字」や外字運用ガイドラインを策定した（ただし標準OSに組み込まれて普及するには至らず、外字互換性の抜本解決には至らなかった）。
+* **Windowsの外字エディター（EUDC）**：ユーザーが独自グリフを作成し、CP932の外字領域（Unicodeの`U+E000`〜`U+E757`に対応、1,880字）やUnicode私用領域（`U+E000`〜`U+F8FF`）へ割り当て、レジストリのフォントリンク設定で表示する仕組みである。なお1996年には国内主要ベンダーによる<strong>XKP（Windows NT 漢字処理技術協議会）</strong>が発足し、約3,000字の「統一外字」や外字運用ガイドラインを策定した（ただし標準OSに組み込まれて普及するには至らず、外字互換性の抜本解決には至らなかった）。
 * **機種依存文字とサロゲートペア・IVS**：CP932のNEC特殊文字・IBM拡張文字はすべてUnicodeへマッピングされているが、そのうち**CJK互換漢字**（`塚` `U+FA10`、`神` `U+FA19`等）は正規化で変化する危険がある。一方、かつて外字扱いされていた多くの人名・地名漢字は、Unicodeの追加面（UTF-16では2つの符号単位からなるサロゲートペアで表現）や**IVS/IVD**として標準化されたことで、私用領域（PUA）に頼らない相互運用が可能になりつつある。
 
 ### Webフォントによる外字・行政文字の配信
