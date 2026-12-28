@@ -1,0 +1,209 @@
+name: Build Book PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manuscripts/**"
+      - "theme/**"
+      - "scripts/**"
+      - "sorane-mark.toml"
+      - ".github/workflows/build-pdf.yml"
+  pull_request:
+    paths:
+      - "manuscripts/**"
+      - "theme/**"
+      - "scripts/**"
+      - "sorane-mark.toml"
+      - ".github/workflows/build-pdf.yml"
+  workflow_dispatch:
+    inputs:
+      bunsen_version:
+        description: "Bunsen font release tag in sorane-dev/moji"
+        required: false
+        default: "bunsen-v0.24.0"
+      typeset_ref:
+        description: "Git ref (branch/tag/SHA) of sorane-dev/typeset"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-pdf-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  BUNSEN_VERSION: ${{ inputs.bunsen_version || 'bunsen-v0.24.0' }}
+  DEFAULT_TYPESET_REF: "feat/otc-locl-glyph-audit"
+  RUST_TOOLCHAIN: "1.96.0"
+
+jobs:
+  build-pdf:
+    name: Typeset JIS-B5 PDF (sorane-typeset + 文選明朝)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout moji manuscripts
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install fallback fonts and Poppler PDF utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-cjk \
+            fonts-dejavu-core \
+            fonts-freefont-ttf \
+            fonts-unifont \
+            poppler-utils \
+            unzip
+
+      - name: Resolve Bunsen font version tag
+        id: bunsen
+        run: |
+          TAG="${BUNSEN_VERSION}"
+          VER="${TAG#bunsen-}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "ver=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Bunsen Mincho & Gothic VF OTC fonts
+        id: cache-bunsen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}
+          key: bunsen-fonts-${{ steps.bunsen.outputs.tag }}
+
+      - name: Download and verify Bunsen Mincho & Gothic VF OTC
+        if: steps.cache-bunsen.outputs.cache-hit != 'true'
+        run: |
+          BASE_URL="https://github.com/sorane-dev/moji/releases/download/${{ steps.bunsen.outputs.tag }}"
+          DEST="${HOME}/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}"
+          TMP_DIR="${RUNNER_TEMP}/bunsen-dl"
+          mkdir -p "$DEST" "$TMP_DIR"
+          curl -fsSL -o "$TMP_DIR/SHA256SUMS.txt" "${BASE_URL}/SHA256SUMS.txt"
+          curl -fsSL -o "$TMP_DIR/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip" \
+            "${BASE_URL}/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip"
+          curl -fsSL -o "$TMP_DIR/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip" \
+            "${BASE_URL}/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip"
+          (
+            cd "$TMP_DIR"
+            grep -E "Bunsen(Mincho|Gothic)-${{ steps.bunsen.outputs.ver }}\.zip$" SHA256SUMS.txt | sha256sum -c -
+          )
+          unzip -q -o "$TMP_DIR/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/mincho"
+          unzip -q -o "$TMP_DIR/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/gothic"
+
+      - name: Resolve sorane-typeset repository and commit SHA
+        id: typeset
+        run: |
+          REQ_REF="${{ inputs.typeset_ref }}"
+          if [[ -n "$REQ_REF" ]]; then
+            REPO="sorane-dev/typeset"
+            REF="$REQ_REF"
+          elif git ls-remote --exit-code https://github.com/sorane-dev/typeset.git "refs/heads/${DEFAULT_TYPESET_REF}" >/dev/null 2>&1; then
+            REPO="sorane-dev/typeset"
+            REF="${DEFAULT_TYPESET_REF}"
+          elif git ls-remote --exit-code https://github.com/masanork/typeset.git "refs/heads/${DEFAULT_TYPESET_REF}" >/dev/null 2>&1; then
+            REPO="masanork/typeset"
+            REF="${DEFAULT_TYPESET_REF}"
+          else
+            REPO="sorane-dev/typeset"
+            REF="main"
+          fi
+          SHA="$(git ls-remote "https://github.com/${REPO}.git" "$REF" | awk 'NR==1{print $1}')"
+          if [[ -z "$SHA" ]]; then
+            SHA="$REF"
+          fi
+          echo "repo=${REPO}" >> "$GITHUB_OUTPUT"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "Resolved ${REPO}@${REF} (${SHA})"
+
+      - name: Cache compiled sorane-typeset binary
+        id: cache-typeset-bin
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/sorane-typeset-bin
+          key: sorane-typeset-${{ runner.os }}-${{ steps.typeset.outputs.sha }}
+
+      - name: Build sorane-typeset CLI (cache miss)
+        if: steps.cache-typeset-bin.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal
+          rustup override set "${RUST_TOOLCHAIN}"
+          git clone --depth 1 --branch "${{ steps.typeset.outputs.ref }}" \
+            "https://github.com/${{ steps.typeset.outputs.repo }}.git" "${RUNNER_TEMP}/sorane-typeset"
+          cd "${RUNNER_TEMP}/sorane-typeset"
+          cargo build --release --locked -p sorane-typeset --features cli --bin sorane-typeset
+          mkdir -p "${HOME}/.cache/sorane-typeset-bin"
+          cp target/release/sorane-typeset "${HOME}/.cache/sorane-typeset-bin/sorane-typeset"
+
+      - name: Build JIS-B5 book PDF and audit missing glyphs
+        env:
+          SORANE_TYPESET: /home/runner/.cache/sorane-typeset-bin/sorane-typeset
+          BUNSEN_MINCHO: /home/runner/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}/mincho/BunsenMincho-${{ steps.bunsen.outputs.ver }}/BunsenMincho-VF.otc
+          BUNSEN_GOTHIC: /home/runner/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}/gothic/BunsenGothic-${{ steps.bunsen.outputs.ver }}/BunsenGothic-VF.otc
+          FAIL_ON_MISSING_GLYPHS: "1"
+        run: |
+          chmod +x scripts/build-pdf.sh
+          ./scripts/build-pdf.sh moji.pdf
+
+      - name: Preflight verify PDF structure, IVS, CJK compat, and text extraction
+        run: |
+          pdfinfo moji.pdf | tee pdfinfo.txt
+          pdffonts moji.pdf | tee pdffonts.txt
+          python3 - <<'PY'
+          import re, subprocess, sys
+
+          info = open("pdfinfo.txt", encoding="utf-8").read()
+          assert "Tagged:          yes" in info, "PDF must be Tagged"
+          assert "515.905 x 728.504 pts" in info, f"Expected JIS-B5 page size:\n{info}"
+
+          txt = subprocess.check_output(["pdftotext", "moji.pdf", "-"]).decode("utf-8")
+          assert len(re.findall(r"\{width=", txt)) == 0, "Literal {width=} leaked into PDF"
+          leaked_bold = re.findall(r"\*\*[^*\n]{1,40}\*\*", txt)
+          assert not leaked_bold, f"Unparsed **bold** leaked into PDF: {leaked_bold[:10]}"
+
+          required = [
+              ("IVS 葛+E0102", "葛\U000E0102"),
+              ("IVS 辻+E0102", "辻\U000E0102"),
+              ("Compat 塚 U+FA10", "\uFA10"),
+              ("Compat 神 U+FA19", "\uFA19"),
+              ("SIP 𠮷 U+20BB7", "𠮷"),
+              ("SIP 𠮟 U+20B9F", "𠮟"),
+              ("TIP 𰻝 U+30EDD", "𰻝"),
+              ("Hentaigana U+1B001", "\U0001B001"),
+              ("Hentaigana U+1B11E", "\U0001B11E"),
+          ]
+          for label, needle in required:
+              assert needle in txt, f"Missing expected Unicode sequence in extracted PDF text: {label}"
+          print("All PDF preflight checks passed.")
+          PY
+
+      - name: Write job summary
+        run: |
+          PAGES="$(awk -F: '/^Pages:/ {gsub(/ /, "", $2); print $2}' pdfinfo.txt)"
+          SIZE="$(ls -lh moji.pdf | awk '{print $5}')"
+          {
+            echo "## Book PDF Build Summary"
+            echo ""
+            echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, JIS-B5 Tagged PDF)"
+            echo "- **Engine**: \`${{ steps.typeset.outputs.repo }}@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
+            echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc + BunsenGothic-VF.otc)"
+            echo "- **Glyph Audit**: 0 missing (\`.notdef\`) glyphs"
+            echo ""
+            echo "<details><summary>Embedded fonts (pdffonts)</summary>"
+            echo ""
+            echo '```text'
+            cat pdffonts.txt
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload moji.pdf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moji-pdf
+          path: moji.pdf
+          retention-days: 30

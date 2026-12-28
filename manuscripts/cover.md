@@ -1,19 +1,13 @@
-# 日本語文字コード入門 α版 {.cover}
+<section class="cover-page">
 
-## 歴史とUnicodeにおける実装
+# 日本語文字コード入門
 
-<BR>
-<BR>
-<BR>
+<p class="cover-subtitle">公共情報システム開発のための歴史・仕様・Unicode実装</p>
 
-![](cover.jpg)
+<img class="cover-image" src="cover.jpg" alt="表紙" />
 
-<div class="author">
+<p class="cover-author">楠 正憲</p>
 
-<BR>
-<BR>
+<p class="cover-edition">2026年12月 改訂版</p>
 
-## 楠 正憲
-
-</div>
-2025年5月23日
+</section>

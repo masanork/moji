@@ -1,14 +1,33 @@
-# Moji
+# 日本語文字コード入門（moji）
 
-公共情報システム開発のための日本語文字入門
+公共情報システム開発のための日本語文字コード入門 —— 歴史・仕様・Unicode実装。
 
-> created by [create-book](https://github.com/vivliostyle/create-book).
+## 組版環境
 
-## References
+本書は **sorane-typeset**（`sorane-dev/typeset`）および **文選明朝／文選ゴシック**（`sorane-dev/moji`）を用いて JIS-B5 版 PDF を組版する構成へ移行している。
 
-- VFM <https://vivliostyle.github.io/vfm/#/vfm>
-- Vivliostyle CLI <https://github.com/vivliostyle/vivliostyle-cli#readme>
-- Vivliostyle Themes <https://github.com/vivliostyle/themes#readme>
-- Awesome Vivliostyle <https://github.com/vivliostyle/awesome-vivliostyle#readme>
-- Vivliostyle (GitHub) <https://github.com/vivliostyle>
-- Vivliostyle <https://vivliostyle.org>
+- 書籍マニフェスト: `sorane-mark.toml`
+- 印刷用スタイルシート: `theme/print.css`
+- ビルドスクリプト: `scripts/build-pdf.sh`
+
+### PDF ビルド手順
+
+1. `sorane-dev/typeset`（`cli` feature 有効）をビルドする。
+2. 文選明朝（`BunsenMincho-VF.otc`）・文選ゴシック（`BunsenGothic-VF.otc`）を配置する。
+3. 以下のコマンドで組版とグリフ監査（`.notdef` チェック）を実行する。
+
+```bash
+SORANE_TYPESET=/path/to/sorane-typeset \
+BUNSEN_MINCHO=/path/to/BunsenMincho-VF.otc \
+BUNSEN_GOTHIC=/path/to/BunsenGothic-VF.otc \
+./scripts/build-pdf.sh moji.pdf
+```
+
+## 原稿構成
+
+全4部・14章構成（`manuscripts/` 配下）。目次は `manuscripts/toc.md` を参照。
+
+## 関連プロジェクト
+
+- sorane-typeset: <https://github.com/sorane-dev/typeset>
+- 文選明朝（sorane-dev/moji）: <https://github.com/sorane-dev/moji>
