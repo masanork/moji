@@ -94,24 +94,31 @@ jobs:
           unzip -q -o "$TMP_DIR/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/mincho"
           unzip -q -o "$TMP_DIR/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/gothic"
 
-      - name: Resolve sorane-dev/typeset commit SHA
+      - name: Resolve sorane-typeset repository and commit SHA
         id: typeset
         run: |
           REQ_REF="${{ inputs.typeset_ref }}"
           if [[ -n "$REQ_REF" ]]; then
+            REPO="sorane-dev/typeset"
             REF="$REQ_REF"
           elif git ls-remote --exit-code https://github.com/sorane-dev/typeset.git "refs/heads/${DEFAULT_TYPESET_REF}" >/dev/null 2>&1; then
+            REPO="sorane-dev/typeset"
+            REF="${DEFAULT_TYPESET_REF}"
+          elif git ls-remote --exit-code https://github.com/masanork/typeset.git "refs/heads/${DEFAULT_TYPESET_REF}" >/dev/null 2>&1; then
+            REPO="masanork/typeset"
             REF="${DEFAULT_TYPESET_REF}"
           else
+            REPO="sorane-dev/typeset"
             REF="main"
           fi
-          SHA="$(git ls-remote https://github.com/sorane-dev/typeset.git "$REF" | awk 'NR==1{print $1}')"
+          SHA="$(git ls-remote "https://github.com/${REPO}.git" "$REF" | awk 'NR==1{print $1}')"
           if [[ -z "$SHA" ]]; then
             SHA="$REF"
           fi
+          echo "repo=${REPO}" >> "$GITHUB_OUTPUT"
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sorane-dev/typeset ref=${REF} sha=${SHA}"
+          echo "Resolved ${REPO}@${REF} (${SHA})"
 
       - name: Cache compiled sorane-typeset binary
         id: cache-typeset-bin
@@ -126,7 +133,7 @@ jobs:
           rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal
           rustup override set "${RUST_TOOLCHAIN}"
           git clone --depth 1 --branch "${{ steps.typeset.outputs.ref }}" \
-            https://github.com/sorane-dev/typeset.git "${RUNNER_TEMP}/sorane-typeset"
+            "https://github.com/${{ steps.typeset.outputs.repo }}.git" "${RUNNER_TEMP}/sorane-typeset"
           cd "${RUNNER_TEMP}/sorane-typeset"
           cargo build --release --locked -p sorane-typeset --features cli --bin sorane-typeset
           mkdir -p "${HOME}/.cache/sorane-typeset-bin"
@@ -182,7 +189,7 @@ jobs:
             echo "## Book PDF Build Summary"
             echo ""
             echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, JIS-B5 Tagged PDF)"
-            echo "- **Engine**: \`sorane-dev/typeset@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
+            echo "- **Engine**: \`${{ steps.typeset.outputs.repo }}@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
             echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc + BunsenGothic-VF.otc)"
             echo "- **Glyph Audit**: 0 missing (\`.notdef\`) glyphs"
             echo ""
