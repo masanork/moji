@@ -4,14 +4,14 @@
 
 ## PDF ダウンロード
 
-最新版の組版済み PDF（JIS-B5・Tagged PDF）は [GitHub Releases](https://github.com/masanork/moji/releases) からダウンロードできます。
+最新版の組版済み PDF（A5・Tagged PDF）は [GitHub Releases](https://github.com/masanork/moji/releases) からダウンロードできます。
 
 - 最新版 PDF 直接リンク: <https://github.com/masanork/moji/releases/latest/download/moji.pdf>
 - チェックサム: <https://github.com/masanork/moji/releases/latest/download/SHA256SUMS.txt>
 
 ## 組版環境
 
-本書は **sorane-typeset**（`sorane-dev/typeset`）を用い、明朝に **文選明朝**（`sorane-dev/moji`）、ゴシックに **Noto Sans CJK JP** を組み合わせて JIS-B5 版 PDF を組版しています。
+本書は **sorane-typeset**（`sorane-dev/typeset`）を用い、明朝に **文選明朝**（`sorane-dev/moji`）、ゴシックに **Noto Sans CJK JP** を組み合わせて A5 版 PDF を組版しています。
 
 - 書籍マニフェスト: `sorane-mark.toml`
 - 印刷用スタイルシート: `theme/print.css`
@@ -36,7 +36,7 @@ GitHub Releases で新しいリリースを作成（`v*` タグ）するか、Ac
 
 ## 原稿構成
 
-全4部・14章構成（`manuscripts/` 配下）。目次は `manuscripts/toc.md` を参照。
+全4部・14章＋付録（実務検証テストベクタ・主要規格リファレンス）（`manuscripts/` 配下）。目次は `manuscripts/toc.md` を参照。
 
 ## 関連プロジェクト
 
