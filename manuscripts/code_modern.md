@@ -124,6 +124,21 @@ JIS X 0213は94×94の符号空間を**第1面**と**第2面**の2面に拡張�
 
 ## 日本で使われる主要文字集合の関係と年表
 
+日本の主要な公的文字集合が文字情報基盤（MJ）を経て行政事務標準文字（MJ+）へ統合されてきた系譜を以下に示す。
+
+```mermaid
+flowchart TD
+  JIS["JIS X 0208/0213"] --> MJ["文字情報基盤 (MJ)<br/>約5.9万字"]
+  JUKI["住基ネット統一文字"] --> MJ
+  KOSEKI["戸籍統一文字"] --> MJ
+  TOKI["登記統一文字"] --> MJ
+  GAIJI["全国戸籍副本調査<br/>追加9,175字 (GJ)"] --> MJP["行政事務標準文字<br/>(MJ+ / 約6.9万字)"]
+  MJ --> MJP
+  style MJ fill:#f4f7fb,stroke:#1c355e
+  style GAIJI fill:#f9f6ee,stroke:#8a6d3b
+  style MJP fill:#e8eef7,stroke:#1c355e,stroke-width:2px
+```
+
 主要な文字集合間の包含関係を「辺（なべ）」の異体字を例として視覚化すると、以下のようになる。
 
 ![主要な文字セットにおける「辺」の収録状況](nabe.png)

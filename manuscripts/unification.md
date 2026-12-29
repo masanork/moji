@@ -75,6 +75,19 @@
 
 同定支援ツールを用いた結果、行政事務標準文字の中に同形文字（戸籍統一文字由来の重複収録等）や包摂区分上優劣のつかない複数の同定候補が挙がることがある。その場合、ガイドラインは以下の**9段階の優先順位**を上から順に適用し、同定先を一意に確定させることとしている。
 
+```mermaid
+flowchart LR
+  SRC["現行外字<br/>(使用文字)"] --> RAD["部首・構成要素<br/>の一致確認"]
+  RAD --> CRIT["20の包摂基準<br/>(基準 5-1〜5-20)"]
+  CRIT --> PRIO["9段階の優先順位<br/>で候補を一意確定"]
+  PRIO --> DST["MJ+ 確定<br/>(MJ / GJ 番号)"]
+  style SRC fill:#f4f7fb,stroke:#1c355e
+  style RAD fill:#f4f7fb,stroke:#1c355e
+  style CRIT fill:#f9f6ee,stroke:#8a6d3b
+  style PRIO fill:#f9f6ee,stroke:#8a6d3b
+  style DST fill:#e8eef7,stroke:#1c355e,stroke-width:2px
+```
+
 1. **文字情報基盤（MJ）文字である**
 2. **戸籍統一文字である**
 3. **漢字施策（常用漢字）が定義されている**

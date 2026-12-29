@@ -178,7 +178,10 @@ jobs:
           ]
           for label, needle in required:
               assert needle in txt, f"Missing expected Unicode sequence in extracted PDF text: {label}"
-          print("All PDF preflight checks passed.")
+          img_out = subprocess.check_output(["pdfimages", "-list", "moji.pdf"]).decode("utf-8")
+          photos = [l for l in img_out.splitlines()[2:] if l.strip() and l.split()[2] == "image" and int(l.split()[3]) >= 400]
+          assert len(photos) >= 22, f"Expected >= 22 embedded figure photos, found {len(photos)}"
+          print(f"All PDF preflight checks passed ({len(photos)} figure photos embedded).")
           PY
 
       - name: Write job summary
