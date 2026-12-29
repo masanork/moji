@@ -42,7 +42,7 @@ concurrency:
 
 env:
   BUNSEN_VERSION: ${{ inputs.bunsen_version || 'bunsen-v0.24.0' }}
-  DEFAULT_TYPESET_REF: "feat/otc-locl-glyph-audit"
+  DEFAULT_TYPESET_REF: "fix/skip-unpainted-pdf-paths"
   RUST_TOOLCHAIN: "1.96.0"
 
 jobs:
@@ -183,7 +183,25 @@ jobs:
           img_out = subprocess.check_output(["pdfimages", "-list", "moji.pdf"]).decode("utf-8")
           photos = [l for l in img_out.splitlines()[2:] if l.strip() and l.split()[2] == "image" and int(l.split()[3]) >= 400]
           assert len(photos) >= 22, f"Expected >= 22 embedded figure photos, found {len(photos)}"
-          print(f"All PDF preflight checks passed ({len(photos)} figure photos embedded).")
+
+          import zlib
+          raw_pdf = open("moji.pdf", "rb").read()
+          rect_pat = re.compile(
+              r" 0 g ([0-9.]+) ([0-9.]+) m ([0-9.]+) ([0-9.]+) l ([0-9.]+) ([0-9.]+) l ([0-9.]+) ([0-9.]+) l\s+h\s+f\b"
+          )
+          black_boxes = 0
+          for s in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", raw_pdf, re.S):
+              try:
+                  dec = zlib.decompress(s).decode("latin1", errors="ignore")
+              except Exception:
+                  continue
+              for m in rect_pat.finditer(dec):
+                  xs = [float(m.group(i)) for i in (1, 3, 5, 7)]
+                  ys = [float(m.group(i)) for i in (2, 4, 6, 8)]
+                  if (max(xs) - min(xs)) >= 20.0 and (max(ys) - min(ys)) >= 8.0:
+                      black_boxes += 1
+          assert black_boxes == 0, f"Detected {black_boxes} unintended solid-black filled rectangles in PDF"
+          print(f"All PDF preflight checks passed ({len(photos)} figure photos embedded, 0 black-filled boxes).")
           PY
 
       - name: Write job summary
