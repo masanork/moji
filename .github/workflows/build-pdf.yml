@@ -42,7 +42,7 @@ concurrency:
 
 env:
   BUNSEN_VERSION: ${{ inputs.bunsen_version || 'bunsen-v0.24.0' }}
-  DEFAULT_TYPESET_REF: "fix/skip-unpainted-pdf-paths"
+  DEFAULT_TYPESET_REF: "main"
   RUST_TOOLCHAIN: "1.96.0"
 
 jobs:

@@ -1,12 +1,13 @@
 /* Print stylesheet for 『日本語文字コード入門』
- * Target engine: sorane-typeset (CSS Paged Media, A5 horizontal)
+ * Target engine: sorane-typeset v1.3+ (CSS Paged Media, A5 horizontal)
  * Primary typefaces: 文選明朝 (Bunsen Mincho VF OTC: MJ + GJ faces, wght=450 body),
  *                    Noto Sans CJK JP (gothic headings, captions, headers, UI)
  *
- * Screen & print A5 technical book typography:
+ * Commercial A5 technical book typography:
  *   - Page: A5 (148mm x 210mm), spread margins 15mm / 12mm / 17mm / 15mm (type area 121mm x 178mm)
- *   - Body: 10.4pt (~14.7Q), line-height 1.68 (~33 chars/line, ~28 lines/page)
- *   - Visually ~25% larger in Fit-to-Page laptop/tablet PDF viewing than JIS-B5
+ *   - Cover: Full-bleed A5 deep indigo gradient scrim over Japanese movable type (文選棚) + real 文選明朝 glyph specimens
+ *   - Parts: Full-bleed left indigo/vermilion spine accent band (`@page part`)
+ *   - Body: 10.4pt (~14.7Q), line-height 1.70, mixed CJK/Latin river-free justification
  */
 
 @page {
@@ -20,9 +21,9 @@
   @top-left {
     content: "日本語文字コード入門";
     font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-    font-size: 7.5pt;
-    color: #555555;
-    border-bottom: 0.4pt solid #cccccc;
+    font-size: 7.4pt;
+    color: #5c6b7e;
+    border-bottom: 0.4pt solid #cdd6e0;
     padding-bottom: 1.5mm;
     margin-bottom: 2.5mm;
   }
@@ -32,8 +33,8 @@
   @bottom-left {
     content: counter(page);
     font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
-    font-size: 8.5pt;
-    color: #333333;
+    font-size: 8.4pt;
+    color: #334155;
   }
   @bottom-center {
     content: none;
@@ -51,9 +52,9 @@
   @top-right {
     content: string(chapter-title);
     font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-    font-size: 7.5pt;
-    color: #555555;
-    border-bottom: 0.4pt solid #cccccc;
+    font-size: 7.4pt;
+    color: #5c6b7e;
+    border-bottom: 0.4pt solid #cdd6e0;
     padding-bottom: 1.5mm;
     margin-bottom: 2.5mm;
   }
@@ -66,13 +67,30 @@
   @bottom-right {
     content: counter(page);
     font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
-    font-size: 8.5pt;
-    color: #333333;
+    font-size: 8.4pt;
+    color: #334155;
   }
 }
 
 @page cover {
-  margin: 14mm 14mm 14mm 14mm;
+  size: A5;
+  margin: 15mm 14mm 14mm 14mm;
+  background-color: #09182c;
+  background-image: linear-gradient(160deg, rgba(8, 21, 39, 0.90) 0%, rgba(15, 36, 66, 0.78) 44%, rgba(7, 17, 33, 0.93) 80%, rgba(5, 13, 25, 0.98) 100%), url("cover-bunsen-type.jpg");
+  background-size: cover;
+  background-position: center;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page part {
+  size: A5;
+  margin: 34mm 15mm 18mm 23mm;
+  background-color: #ffffff;
+  background-image: linear-gradient(90deg, #0d223f 0%, #0d223f 6.6%, #c84b31 6.6%, #c84b31 7.4%, #f5f7fb 7.4%, #ffffff 42%, #ffffff 100%);
   @top-left { content: none; }
   @top-right { content: none; }
   @bottom-left { content: none; }
@@ -89,7 +107,7 @@
     content: counter(page, lower-roman);
     font-family: "Noto Sans CJK JP", sans-serif;
     font-size: 8pt;
-    color: #555555;
+    color: #5c6b7e;
   }
 }
 
@@ -107,72 +125,258 @@ html, body {
   font-size: 10.4pt;
   font-weight: 450;
   font-variation-settings: "wght" 450;
-  line-height: 1.68;
-  color: #1a1a1a;
+  line-height: 1.70;
+  color: #18202a;
   text-align: justify;
   line-break: strict;
   word-break: normal;
   overflow-wrap: break-word;
 }
 
-/* Cover page */
+/* ============================================================================
+ * Commercial Full-Bleed Cover Page
+ * ============================================================================ */
 .cover-page {
   page: cover;
-  text-align: center;
-  padding-top: 5mm;
+  color: #f8fafc;
 }
 
-.cover-page h1 {
-  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 21pt;
+.cover-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.4mm;
+  background-color: #c84b31;
+}
+
+.cover-page .cover-eyebrow {
+  font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
+  font-size: 7pt;
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-  color: #112233;
-  border: none;
-  margin: 0 0 3.5mm 0;
-  padding: 0;
-  text-align: center;
-  string-set: chapter-title "";
+  letter-spacing: 0.13em;
+  color: #d4a359;
+  margin: 0 0 10mm 0;
+  padding-bottom: 2.6mm;
+  border-bottom: 0.5pt solid rgba(212, 163, 89, 0.48);
+  text-align: left;
+  text-indent: 0;
 }
 
-.cover-page .cover-subtitle {
+.cover-specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: 2.8mm;
+  margin: 0 0 18mm 0;
+}
+
+.cover-specimen-card {
+  background-color: rgba(7, 17, 32, 0.78);
+  border: 0.55pt solid rgba(212, 163, 89, 0.48);
+  border-radius: 1.8mm;
+  padding: 3.8mm 1.5mm 2.8mm 1.5mm;
+  text-align: center;
+}
+
+.cover-specimen-card .specimen-glyph {
   font-family: "文選明朝", "Noto Serif CJK JP", serif;
-  font-size: 10.8pt;
+  font-size: 27pt;
   font-weight: 450;
-  color: #334455;
-  margin: 0 0 7mm 0;
+  font-variation-settings: "wght" 450;
+  line-height: 1.22;
+  color: #ffffff;
+  margin: 0 0 1.8mm 0;
   text-align: center;
   text-indent: 0;
 }
 
-.cover-page .cover-image {
-  display: block;
-  margin: 3mm auto 7mm auto;
-  max-width: 84%;
-  max-height: 95mm;
-}
-
-.cover-page .cover-author {
-  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 12pt;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 4mm 0 1.5mm 0;
+.cover-specimen-card .specimen-code {
+  font-family: "DejaVu Sans Mono", "Noto Sans CJK JP", monospace;
+  font-size: 6pt;
+  line-height: 1.3;
+  color: #d4a359;
+  margin: 0 0 0.6mm 0;
   text-align: center;
   text-indent: 0;
 }
 
-.cover-page .cover-edition {
-  font-family: "文選明朝", "Noto Serif CJK JP", serif;
-  font-size: 9.2pt;
-  color: #555555;
+.cover-specimen-card .specimen-meta {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 5.8pt;
+  line-height: 1.3;
+  color: #9fb3c8;
   margin: 0;
   text-align: center;
   text-indent: 0;
 }
 
-/* Table of Contents */
+.cover-title-block {
+  border-left: 3.2pt solid #c84b31;
+  padding: 1.4mm 0 1.4mm 4.8mm;
+  margin: 0 0 9mm 0;
+}
+
+.cover-page h1.cover-title {
+  font-family: "文選明朝", "Noto Serif CJK JP", serif;
+  font-size: 24.5pt;
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+  line-height: 1.24;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  border: none;
+  margin: 0 0 4.2mm 0;
+  padding: 0;
+  text-align: left;
+  string-set: chapter-title "";
+}
+
+.cover-page .cover-subtitle {
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
+  font-size: 10.6pt;
+  font-weight: 400;
+  line-height: 1.62;
+  color: #dce6f2;
+  margin: 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-page .cover-topics {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 7.2pt;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: #b6c7d9;
+  margin: 0;
+  padding: 2.6mm 3.6mm;
+  background-color: rgba(7, 17, 32, 0.70);
+  border: 0.45pt solid rgba(148, 163, 184, 0.30);
+  border-radius: 1.2mm;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3.6mm 4.4mm;
+  background-color: rgba(6, 15, 29, 0.72);
+  border: 0.45pt solid rgba(212, 163, 89, 0.42);
+  border-radius: 1.6mm;
+}
+
+.cover-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.cover-page .cover-author {
+  font-family: "文選明朝", "Noto Serif CJK JP", serif;
+  font-size: 14pt;
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+  margin: 0 0 0.8mm 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-page .cover-author-en {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.14em;
+  color: #9fb3c8;
+  margin: 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-page .cover-edition {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 8.4pt;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin: 0 0 0.8mm 0;
+  text-align: right;
+  text-indent: 0;
+}
+
+.cover-page .cover-edition-sub {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 7pt;
+  color: #9fb3c8;
+  margin: 0;
+  text-align: right;
+  text-indent: 0;
+}
+
+/* ============================================================================
+ * Editorial Part Dividers (部扉)
+ * ============================================================================ */
+.part-page {
+  page: part;
+  break-before: page;
+}
+
+.part-page .part-kicker {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #c84b31;
+  margin: 0 0 3.2mm 0;
+  text-indent: 0;
+}
+
+.part-page h2.part-title {
+  font-family: "文選明朝", "Noto Serif CJK JP", serif;
+  font-size: 19pt;
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+  line-height: 1.36;
+  color: #0d223f;
+  border: none;
+  border-bottom: 1.4pt solid #0d223f;
+  padding: 0 0 4.2mm 0;
+  margin: 0 0 7mm 0;
+  string-set: chapter-title "";
+}
+
+.part-page .part-lead {
+  font-family: "文選明朝", "Noto Serif CJK JP", serif;
+  font-size: 9.8pt;
+  line-height: 1.76;
+  color: #334155;
+  margin: 0 0 9mm 0;
+  text-indent: 0;
+}
+
+.part-page ul.part-toc {
+  list-style: none;
+  margin: 0;
+  padding: 4mm 5mm;
+  background-color: #f6f8fb;
+  border: 0.45pt solid #dce4ee;
+  border-left: 2.6pt solid #153256;
+  border-radius: 0 1.6mm 1.6mm 0;
+}
+
+.part-page ul.part-toc li {
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.65;
+  color: #1e293b;
+  margin: 1.2mm 0;
+}
+
+/* ============================================================================
+ * Table of Contents
+ * ============================================================================ */
 #toc,
 nav[role="doc-toc"] {
   page: frontmatter;
@@ -183,22 +387,26 @@ nav[role="doc-toc"] h2 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 14.5pt;
   font-weight: 700;
-  color: #112233;
+  letter-spacing: 0.08em;
+  color: #0d223f;
   border-left: none;
   padding-left: 0;
-  border-bottom: 1.2pt solid #112233;
-  padding-bottom: 1.5mm;
+  border-top: 1.6pt solid #0d223f;
+  border-bottom: 0.6pt solid #cbd5e1;
+  padding-top: 2.2mm;
+  padding-bottom: 2mm;
   margin: 0 0 4mm 0;
 }
 
 nav[role="doc-toc"] h3 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 9.8pt;
+  font-size: 9.4pt;
   font-weight: 700;
-  color: #224466;
-  margin: 3.5mm 0 1.2mm 0;
+  color: #0d223f;
+  margin: 3.4mm 0 1.2mm 0;
   border: none;
-  padding: 0;
+  border-left: 2.4pt solid #c84b31;
+  padding: 0 0 0 2.4mm;
 }
 
 nav[role="doc-toc"] ul,
@@ -209,34 +417,51 @@ nav[role="doc-toc"] ol {
 }
 
 nav[role="doc-toc"] li {
-  margin: 0.9mm 0;
+  margin: 0.85mm 0;
   padding-left: 1.5mm;
-  line-height: 1.5;
-  font-size: 9.2pt;
+  line-height: 1.48;
+  font-size: 9pt;
 }
 
 nav[role="doc-toc"] a {
-  color: #1a1a1a;
+  color: #18202a;
   text-decoration: none;
 }
 
 nav[role="doc-toc"] a::after {
   content: leader('.') target-counter(attr(href url), page);
   font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
-  font-size: 8.6pt;
-  color: #444444;
+  font-size: 8.4pt;
+  color: #475569;
 }
 
-/* Chapter & Section Headings */
+/* ============================================================================
+ * Chapter Openers & Section Headings
+ * ============================================================================ */
+.chapter-kicker {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #b8422a;
+  margin: 5mm 0 1.6mm 0;
+  padding-top: 3.4mm;
+  border-top: 1.8pt solid #0d223f;
+  text-indent: 0;
+  text-align: left;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
 h1 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 16pt;
   font-weight: 700;
-  line-height: 1.35;
-  color: #112233;
-  margin: 0 0 6mm 0;
-  padding-bottom: 2.2mm;
-  border-bottom: 1.4pt solid #1c355e;
+  line-height: 1.36;
+  color: #0d223f;
+  margin: 0 0 6.2mm 0;
+  padding-bottom: 3mm;
+  border-bottom: 0.6pt solid #cbd5e1;
   break-after: avoid;
   page-break-after: avoid;
   string-set: chapter-title content();
@@ -244,39 +469,42 @@ h1 {
 
 h2 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 12.2pt;
+  font-size: 12pt;
   font-weight: 700;
   line-height: 1.38;
-  color: #1c355e;
-  margin: 6mm 0 2.6mm 0;
-  padding-left: 2.8mm;
-  border-left: 2.8pt solid #1c355e;
+  color: #153256;
+  margin: 6.5mm 0 2.8mm 0;
+  padding: 0.3mm 0 1.2mm 2.8mm;
+  border-left: 2.8pt solid #153256;
+  border-bottom: 0.4pt solid #dce4ee;
   break-after: avoid;
   page-break-after: avoid;
 }
 
 h3 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 10.8pt;
+  font-size: 10.7pt;
   font-weight: 700;
   line-height: 1.42;
-  color: #2c4770;
-  margin: 4.5mm 0 1.8mm 0;
+  color: #26456e;
+  margin: 4.8mm 0 1.8mm 0;
   break-after: avoid;
   page-break-after: avoid;
 }
 
 h4 {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 10.2pt;
+  font-size: 10.1pt;
   font-weight: 700;
-  color: #333333;
-  margin: 3.5mm 0 1.4mm 0;
+  color: #334155;
+  margin: 3.6mm 0 1.4mm 0;
   break-after: avoid;
   page-break-after: avoid;
 }
 
-/* Paragraphs & Lists */
+/* ============================================================================
+ * Paragraphs & Lists
+ * ============================================================================ */
 p {
   margin: 0 0 2.6mm 0;
   text-indent: 1em;
@@ -302,7 +530,7 @@ ul, ol {
 
 li {
   margin: 1mm 0;
-  line-height: 1.65;
+  line-height: 1.66;
 }
 
 strong, b {
@@ -327,11 +555,14 @@ strong, b {
   font-family: "Noto Serif CJK KR", "文選明朝", serif;
 }
 
-/* Inline code & Code blocks */
+/* ============================================================================
+ * Code & Callouts
+ * ============================================================================ */
 code {
   font-family: "DejaVu Sans Mono", "Noto Sans CJK JP", "文選明朝", "Unifont", "Unifont Upper", monospace;
-  font-size: 8.6pt;
-  background-color: #f3f5f8;
+  font-size: 8.5pt;
+  background-color: #f1f5f9;
+  color: #0f2942;
   padding: 0.2mm 0.8mm;
   border-radius: 0.8mm;
 }
@@ -340,11 +571,12 @@ pre {
   font-family: "DejaVu Sans Mono", "Noto Sans CJK JP", "文選明朝", "Unifont", "Unifont Upper", monospace;
   font-size: 8pt;
   line-height: 1.48;
-  background-color: #f6f8fa;
-  border: 0.5pt solid #d8dee4;
-  border-left: 2.2pt solid #4a6b96;
-  padding: 2.6mm 3mm;
-  margin: 2.8mm 0 4mm 0;
+  background-color: #f5f7fb;
+  border: 0.45pt solid #d8e0ea;
+  border-left: 2.4pt solid #26456e;
+  border-radius: 1.2mm;
+  padding: 2.8mm 3.2mm;
+  margin: 3mm 0 4.2mm 0;
   white-space: pre-wrap;
   word-break: break-all;
   break-inside: avoid;
@@ -352,26 +584,30 @@ pre {
 
 pre code {
   background: none;
+  color: inherit;
   padding: 0;
   font-size: inherit;
 }
 
-/* Blockquotes (including Hentaigana showcase) */
+/* Blockquotes & editorial callout notes (including Hentaigana showcase) */
 blockquote {
-  margin: 3.2mm 0 4mm 0;
-  padding: 2.5mm 3.5mm;
-  border-left: 2.2pt solid #8899aa;
-  background-color: #f9fafb;
-  color: #2b2b2b;
+  margin: 3.4mm 0 4.2mm 0;
+  padding: 2.8mm 3.8mm;
+  border-left: 2.6pt solid #5c7a9e;
+  border-radius: 0 1.4mm 1.4mm 0;
+  background-color: #f6f8fb;
+  color: #273240;
   font-size: 9.4pt;
   line-height: 1.66;
 }
 
-/* Tables */
+/* ============================================================================
+ * Booktabs Tables
+ * ============================================================================ */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 3.2mm 0 4.4mm 0;
+  margin: 3.4mm 0 4.6mm 0;
   font-size: 8.5pt;
   line-height: 1.46;
   break-inside: auto;
@@ -389,26 +625,32 @@ tr {
 th {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-weight: 700;
-  background-color: #edf1f7;
-  color: #112233;
-  border-top: 1pt solid #1c355e;
-  border-bottom: 0.7pt solid #1c355e;
-  padding: 1.6mm 1.5mm;
+  background-color: #edf2f8;
+  color: #0d223f;
+  border-top: 1.1pt solid #0d223f;
+  border-bottom: 0.7pt solid #153256;
+  padding: 1.7mm 1.6mm;
   text-align: left;
   vertical-align: top;
 }
 
 td {
   background-color: #ffffff;
-  border-bottom: 0.4pt solid #cccccc;
-  padding: 1.4mm 1.5mm;
+  border-bottom: 0.4pt solid #d5dde7;
+  padding: 1.5mm 1.6mm;
   text-align: left;
   vertical-align: top;
 }
 
-/* Figures & Images: bounded max-height prevents oversized figures from creating awkward gaps */
+tbody tr:nth-child(even) td {
+  background-color: #f8fafd;
+}
+
+/* ============================================================================
+ * Figures, Images & Vector Diagrams
+ * ============================================================================ */
 figure {
-  margin: 3.2mm 0 4.5mm 0;
+  margin: 3.4mm 0 4.6mm 0;
   padding: 0;
   text-align: center;
   break-inside: avoid;
@@ -420,14 +662,15 @@ figure img {
   margin: 0 auto;
   max-width: 100%;
   max-height: 86mm;
+  border-radius: 1.2mm;
 }
 
 figcaption {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
-  font-size: 8.2pt;
-  line-height: 1.45;
-  color: #444444;
-  margin-top: 1.6mm;
+  font-size: 8.1pt;
+  line-height: 1.46;
+  color: #475569;
+  margin-top: 1.8mm;
   text-align: center;
 }
 
@@ -435,11 +678,11 @@ figcaption {
 .sorane-diagram,
 figure.diagram-block {
   float: none;
-  margin: 3.2mm auto 4.2mm auto;
-  padding: 2mm 2.5mm;
-  background-color: #fbfcfe;
-  border: 0.5pt solid #dce3ec;
-  border-radius: 1.2mm;
+  margin: 3.4mm auto 4.4mm auto;
+  padding: 2.2mm 2.6mm;
+  background-color: #fafcfe;
+  border: 0.5pt solid #d8e2ee;
+  border-radius: 1.4mm;
   text-align: center;
   break-inside: avoid;
   page-break-inside: avoid;
@@ -455,34 +698,40 @@ figure.diagram-block svg {
 
 /* Links */
 a {
-  color: #1c4b82;
+  color: #19487a;
   text-decoration: none;
 }
 
-/* Colophon */
+/* ============================================================================
+ * Colophon (奥付)
+ * ============================================================================ */
 #colophon,
 section[role="doc-colophon"] {
   page: colophon;
   break-before: page;
-  margin-top: 8mm;
-  padding-top: 4mm;
-  border-top: 1pt solid #1c355e;
+  margin-top: 22mm;
+  padding-top: 4.5mm;
+  border-top: 1.6pt solid #0d223f;
   font-size: 8.8pt;
-  line-height: 1.62;
+  line-height: 1.64;
 }
 
 #colophon h2 {
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 13pt;
+  letter-spacing: 0.08em;
+  color: #0d223f;
   border-left: none;
   padding-left: 0;
-  border-bottom: 0.8pt solid #1c355e;
-  padding-bottom: 1.2mm;
-  margin-bottom: 3.5mm;
+  border-bottom: 0.7pt solid #cbd5e1;
+  padding-bottom: 1.6mm;
+  margin: 0 0 4mm 0;
 }
 
 #colophon h3 {
   font-size: 9.8pt;
-  margin: 3.5mm 0 1.4mm 0;
+  color: #153256;
+  margin: 4mm 0 1.4mm 0;
 }
 
 #colophon ul {
