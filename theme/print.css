@@ -1,7 +1,7 @@
 /* Print stylesheet for 『日本語文字コード入門』
  * Target engine: sorane-typeset (CSS Paged Media, JIS-B5 horizontal)
  * Primary typefaces: 文選明朝 (Bunsen Mincho VF OTC: MJ + GJ faces),
- *                    文選ゴシック (Bunsen Gothic VF OTC: MJ + GJ faces)
+ *                    Noto Sans CJK JP (gothic headings, captions, headers, UI)
  *
  * Commercial B5 technical book typography:
  *   - Page: JIS-B5 (182mm x 257mm), spread margins 19mm / 16mm / 21mm / 19mm (type area 147mm x 217mm)
@@ -19,7 +19,7 @@
   margin: 19mm 19mm 21mm 16mm;
   @top-left {
     content: "日本語文字コード入門";
-    font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+    font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
     font-size: 8pt;
     color: #555555;
     border-bottom: 0.4pt solid #cccccc;
@@ -31,7 +31,7 @@
   }
   @bottom-left {
     content: counter(page);
-    font-family: "文選ゴシック", "DejaVu Sans Mono", sans-serif;
+    font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
     font-size: 9pt;
     color: #333333;
   }
@@ -50,7 +50,7 @@
   }
   @top-right {
     content: string(chapter-title);
-    font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+    font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
     font-size: 8pt;
     color: #555555;
     border-bottom: 0.4pt solid #cccccc;
@@ -65,7 +65,7 @@
   }
   @bottom-right {
     content: counter(page);
-    font-family: "文選ゴシック", "DejaVu Sans Mono", sans-serif;
+    font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
     font-size: 9pt;
     color: #333333;
   }
@@ -87,7 +87,7 @@
   @bottom-right { content: none; }
   @bottom-center {
     content: counter(page, lower-roman);
-    font-family: "文選ゴシック", sans-serif;
+    font-family: "Noto Sans CJK JP", sans-serif;
     font-size: 8.5pt;
     color: #555555;
   }
@@ -121,7 +121,7 @@ html, body {
 }
 
 .cover-page h1 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 25pt;
   font-weight: 700;
   line-height: 1.3;
@@ -152,7 +152,7 @@ html, body {
 }
 
 .cover-page .cover-author {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 13.5pt;
   font-weight: 700;
   color: #1a1a1a;
@@ -178,7 +178,7 @@ nav[role="doc-toc"] {
 }
 
 nav[role="doc-toc"] h2 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 16pt;
   font-weight: 700;
   color: #112233;
@@ -190,7 +190,7 @@ nav[role="doc-toc"] h2 {
 }
 
 nav[role="doc-toc"] h3 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 10.5pt;
   font-weight: 700;
   color: #224466;
@@ -220,14 +220,14 @@ nav[role="doc-toc"] a {
 
 nav[role="doc-toc"] a::after {
   content: leader('.') target-counter(attr(href url), page);
-  font-family: "文選ゴシック", "DejaVu Sans Mono", sans-serif;
+  font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
   font-size: 9pt;
   color: #444444;
 }
 
 /* Chapter & Section Headings */
 h1 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 18pt;
   font-weight: 700;
   line-height: 1.35;
@@ -241,7 +241,7 @@ h1 {
 }
 
 h2 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 13pt;
   font-weight: 700;
   line-height: 1.4;
@@ -254,7 +254,7 @@ h2 {
 }
 
 h3 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 11pt;
   font-weight: 700;
   line-height: 1.45;
@@ -265,7 +265,7 @@ h3 {
 }
 
 h4 {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 10.2pt;
   font-weight: 700;
   color: #333333;
@@ -326,7 +326,7 @@ strong, b {
 
 /* Inline code & Code blocks */
 code {
-  font-family: "DejaVu Sans Mono", "文選ゴシック", "Noto Sans CJK JP", "Unifont", "Unifont Upper", monospace;
+  font-family: "DejaVu Sans Mono", "Noto Sans CJK JP", "文選明朝", "Unifont", "Unifont Upper", monospace;
   font-size: 8.8pt;
   background-color: #f3f5f8;
   padding: 0.3mm 1mm;
@@ -334,7 +334,7 @@ code {
 }
 
 pre {
-  font-family: "DejaVu Sans Mono", "文選ゴシック", "Noto Sans CJK JP", "Unifont", "Unifont Upper", monospace;
+  font-family: "DejaVu Sans Mono", "Noto Sans CJK JP", "文選明朝", "Unifont", "Unifont Upper", monospace;
   font-size: 8.2pt;
   line-height: 1.5;
   background-color: #f6f8fa;
@@ -384,7 +384,7 @@ tr {
 }
 
 th {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-weight: 700;
   background-color: #edf1f7;
   color: #112233;
@@ -419,7 +419,7 @@ figure img {
 }
 
 figcaption {
-  font-family: "文選ゴシック", "Noto Sans CJK JP", sans-serif;
+  font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 8.4pt;
   line-height: 1.48;
   color: #444444;

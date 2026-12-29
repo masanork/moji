@@ -4,22 +4,22 @@
 
 ## 組版環境
 
-本書は **sorane-typeset**（`sorane-dev/typeset`）および **文選明朝／文選ゴシック**（`sorane-dev/moji`）を用いて JIS-B5 版 PDF を組版する構成へ移行している。
+本書は **sorane-typeset**（`sorane-dev/typeset`）を用い、明朝に **文選明朝**（`sorane-dev/moji`）、ゴシックに **Noto Sans CJK JP** を組み合わせて JIS-B5 版 PDF を組版する構成へ移行している。
 
 - 書籍マニフェスト: `sorane-mark.toml`
 - 印刷用スタイルシート: `theme/print.css`
 - ビルドスクリプト: `scripts/build-pdf.sh`
+- 自動ビルド CI: `.github/workflows/build-pdf.yml`
 
 ### PDF ビルド手順
 
 1. `sorane-dev/typeset`（`cli` feature 有効）をビルドする。
-2. 文選明朝（`BunsenMincho-VF.otc`）・文選ゴシック（`BunsenGothic-VF.otc`）を配置する。
+2. 文選明朝（`BunsenMincho-VF.otc`）を配置し、システムに `fonts-noto-cjk`（Noto Sans/Serif CJK）等を導入する。
 3. 以下のコマンドで組版とグリフ監査（`.notdef` チェック）を実行する。
 
 ```bash
 SORANE_TYPESET=/path/to/sorane-typeset \
 BUNSEN_MINCHO=/path/to/BunsenMincho-VF.otc \
-BUNSEN_GOTHIC=/path/to/BunsenGothic-VF.otc \
 ./scripts/build-pdf.sh moji.pdf
 ```
 
