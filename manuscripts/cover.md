@@ -1,3 +1,8 @@
+---
+matter: front
+toc: false
+---
+
 # 日本語文字コード入門 α版 {.cover}
 
 ## 歴史とUnicodeにおける実装

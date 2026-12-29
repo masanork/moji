@@ -1,0 +1,41 @@
+[publication]
+title = "日本語文字コード入門"
+author = "楠 正憲"
+lang = "ja"
+size = "JIS-B5"
+margin = "20mm 18mm"
+toc = true
+toc_title = "目次"
+toc_depth = 2
+heading_numbers = true
+heading_number_depth = 3
+heading_number_style = "chapter-ja"
+frontmatter_roman_pages = true
+inline_footnotes = true
+sectionize = true
+allow_safe_html = true
+target_counter_pages = true
+theme = "theme/theme.css"
+
+entries = [
+  "manuscripts/cover.md",
+  ":toc",
+  "manuscripts/intro.md",
+  "manuscripts/basic.md",
+  "manuscripts/char_origin.md",
+  "manuscripts/char_history.md",
+  "manuscripts/code_history.md",
+  "manuscripts/code_modern.md",
+  "manuscripts/unicode_history.md",
+  "manuscripts/unicode_tech.md",
+  "manuscripts/asia_kanji.md",
+  "manuscripts/unicode_impl.md",
+  "manuscripts/unicode_practice.md",
+  "manuscripts/code_ops.md",
+  "manuscripts/unification.md",
+  "manuscripts/code_ai.md",
+  "manuscripts/code_incident.md",
+  "manuscripts/backstage.md",
+  "manuscripts/end.md",
+  "manuscripts/colophon.md",
+]
