@@ -1,0 +1,482 @@
+@charset "UTF-8";
+
+/* Reflowable EPUB 3.3 stylesheet for 『日本語文字コード入門』
+ * Designed for Apple Books, Kindle, Kobo, and Thorium / Readium:
+ * - No hardcoded root font-size in pt (preserves reader font-size controls)
+ * - No @page rules or physical mm page margins
+ * - Valid CSS3/EPUB3 properties only (W3C EPUBCheck clean)
+ */
+
+html, body {
+  font-family: "文選明朝", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", "IPAexMincho", serif;
+  line-height: 1.72;
+  color: #18202a;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================================
+ * Part Dividers (部扉)
+ * ============================================================================ */
+.part-page {
+  margin: 2em 0 1.5em 0;
+  padding: 1.4em 1.2em 1.4em 1.3em;
+  border-left: 6px solid #0d223f;
+  background-color: #f6f8fb;
+}
+
+.part-page .part-kicker {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #c84b31;
+  margin: 0 0 0.4em 0;
+  text-indent: 0;
+}
+
+.part-page h2.part-title {
+  font-family: "文選明朝", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.36;
+  color: #0d223f;
+  border: none;
+  border-bottom: 2px solid #0d223f;
+  padding: 0 0 0.45em 0;
+  margin: 0 0 0.8em 0;
+  text-indent: 0;
+}
+
+.part-page .part-lead {
+  font-size: 0.95em;
+  line-height: 1.74;
+  color: #334155;
+  margin: 0 0 1.1em 0;
+  text-indent: 0;
+}
+
+.part-page ul.part-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0.7em 0.9em;
+  background-color: #ffffff;
+  border: 1px solid #dce4ee;
+  border-left: 3px solid #c84b31;
+  border-radius: 0 4px 4px 0;
+}
+
+.part-page ul.part-toc li {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 0.88em;
+  line-height: 1.6;
+  color: #1e293b;
+  margin: 0.28em 0;
+  text-indent: 0;
+}
+
+/* ============================================================================
+ * Chapter Openers & Section Headings
+ * ============================================================================ */
+.chapter-kicker {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #b8422a;
+  margin: 1.2em 0 0.25em 0;
+  padding-top: 0.55em;
+  border-top: 2px solid #0d223f;
+  text-indent: 0;
+  text-align: left;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-weight: 700;
+  break-after: avoid;
+  page-break-after: avoid;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+h1 {
+  font-size: 1.52em;
+  line-height: 1.36;
+  color: #0d223f;
+  margin: 0 0 1em 0;
+  padding-bottom: 0.45em;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+h2 {
+  font-size: 1.2em;
+  line-height: 1.38;
+  color: #153256;
+  margin: 1.6em 0 0.65em 0;
+  padding: 0.1em 0 0.22em 0.55em;
+  border-left: 3px solid #153256;
+  border-bottom: 1px solid #dce4ee;
+}
+
+h3 {
+  font-size: 1.06em;
+  line-height: 1.42;
+  color: #26456e;
+  margin: 1.3em 0 0.45em 0;
+}
+
+h4 {
+  font-size: 1em;
+  color: #334155;
+  margin: 1.1em 0 0.35em 0;
+}
+
+/* ============================================================================
+ * Paragraphs & Lists
+ * ============================================================================ */
+p {
+  margin: 0 0 0.65em 0;
+  text-align: justify;
+  text-indent: 1em;
+}
+
+h1 + p,
+h2 + p,
+h3 + p,
+h4 + p,
+.chapter-kicker + p,
+blockquote p,
+li p,
+td p,
+th p,
+figcaption p,
+.part-page p,
+#colophon p {
+  text-indent: 0;
+}
+
+ul, ol {
+  margin: 0.5em 0 0.9em 0;
+  padding-left: 1.5em;
+}
+
+li {
+  margin: 0.28em 0;
+  line-height: 1.66;
+}
+
+/* Regional CJK glyph comparison */
+[lang="ja"] {
+  font-family: "文選明朝", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+[lang="zh-Hans"] {
+  font-family: "Noto Serif CJK SC", "PingFang SC", "SimSun", "文選明朝", serif;
+}
+
+[lang="zh-Hant"] {
+  font-family: "Noto Serif CJK TC", "PingFang TC", "PMingLiU", "文選明朝", serif;
+}
+
+[lang="ko"] {
+  font-family: "Noto Serif CJK KR", "Apple SD Gothic Neo", "Batang", "文選明朝", serif;
+}
+
+/* ============================================================================
+ * Code & Callouts
+ * ============================================================================ */
+code, kbd, samp {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 0.88em;
+}
+
+:not(pre) > code {
+  background-color: #f1f5f9;
+  color: #0f2942;
+  padding: 0.08em 0.28em;
+  border-radius: 3px;
+}
+
+pre {
+  font-size: 0.82em;
+  line-height: 1.48;
+  background-color: #f5f7fb;
+  border: 1px solid #d8e0ea;
+  border-left: 3px solid #26456e;
+  border-radius: 4px;
+  padding: 0.7em 0.85em;
+  margin: 0.9em 0 1.2em 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 0.9em 0 1.2em 0;
+  padding: 0.6em 0.95em;
+  border-left: 3px solid #5c7a9e;
+  border-radius: 0 4px 4px 0;
+  background-color: #f6f8fb;
+  color: #273240;
+  font-size: 0.94em;
+  line-height: 1.66;
+}
+
+/* ============================================================================
+ * Booktabs Tables
+ * ============================================================================ */
+table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  margin: 0.9em 0 1.2em 0;
+  font-size: 0.86em;
+  line-height: 1.48;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+th {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-weight: 700;
+  background-color: #edf2f8;
+  color: #0d223f;
+  border-top: 2px solid #0d223f;
+  border-bottom: 1.5px solid #153256;
+  border-left: none;
+  border-right: none;
+  padding: 0.45em 0.5em;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+td {
+  background-color: #ffffff;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid #d5dde7;
+  padding: 0.42em 0.5em;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+tbody tr:nth-child(even) td {
+  background-color: #f8fafd;
+}
+
+/* ============================================================================
+ * Figures, Images & Vector Diagrams
+ * ============================================================================ */
+figure {
+  margin: 1.1em 0 1.3em 0;
+  padding: 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+figcaption {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 0.84em;
+  line-height: 1.46;
+  color: #475569;
+  margin-top: 0.45em;
+  text-align: center;
+}
+
+.sorane-diagram,
+figure.diagram-block {
+  margin: 1em auto 1.2em auto;
+  padding: 0.5em;
+  background-color: #fafcfe;
+  border: 1px solid #d8e2ee;
+  border-radius: 4px;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.sorane-diagram svg,
+figure.diagram-block svg,
+.sorane-diagram img,
+figure.diagram-block img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Links */
+a {
+  color: #19487a;
+  text-decoration: none;
+}
+
+/* ============================================================================
+ * Colophon (奥付)
+ * ============================================================================ */
+#colophon,
+section[role="doc-colophon"] {
+  margin-top: 2em;
+  padding-top: 0.9em;
+  border-top: 2px solid #0d223f;
+  font-size: 0.9em;
+  line-height: 1.64;
+}
+
+#colophon h2 {
+  font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 1.28em;
+  letter-spacing: 0.08em;
+  color: #0d223f;
+  border-left: none;
+  padding-left: 0;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 0.35em;
+  margin: 0 0 0.9em 0;
+}
+
+#colophon h3 {
+  font-size: 1em;
+  color: #153256;
+  margin: 1em 0 0.35em 0;
+}
+
+#colophon ul {
+  margin: 0.35em 0 0.9em 0;
+  padding-left: 1.2em;
+}
+
+/* ============================================================================
+ * Dark Mode Support
+ * ============================================================================ */
+@media (prefers-color-scheme: dark) {
+  html, body {
+    color: #e2e8f0;
+  }
+
+  .part-page {
+    background-color: #162032;
+    border-left-color: #60a5fa;
+  }
+
+  .part-page h2.part-title {
+    color: #f1f5f9;
+    border-bottom-color: #60a5fa;
+  }
+
+  .part-page .part-lead {
+    color: #cbd5e1;
+  }
+
+  .part-page ul.part-toc {
+    background-color: #0f172a;
+    border-color: #334155;
+    border-left-color: #e06c50;
+  }
+
+  .part-page ul.part-toc li {
+    color: #e2e8f0;
+  }
+
+  .chapter-kicker {
+    color: #f08a70;
+    border-top-color: #60a5fa;
+  }
+
+  h1, h2, h3, h4, #colophon h2, #colophon h3 {
+    color: #f1f5f9;
+  }
+
+  h1, h2, #colophon h2 {
+    border-bottom-color: #334155;
+  }
+
+  h2 {
+    border-left-color: #60a5fa;
+  }
+
+  :not(pre) > code {
+    background-color: #1e293b;
+    color: #e2e8f0;
+  }
+
+  pre {
+    background-color: #0f172a;
+    border-color: #334155;
+    border-left-color: #60a5fa;
+    color: #e2e8f0;
+  }
+
+  blockquote {
+    background-color: #162032;
+    border-left-color: #64748b;
+    color: #cbd5e1;
+  }
+
+  th {
+    background-color: #1e293b;
+    color: #f1f5f9;
+    border-top-color: #60a5fa;
+    border-bottom-color: #475569;
+  }
+
+  td {
+    background-color: transparent;
+    border-bottom-color: #334155;
+  }
+
+  tbody tr:nth-child(even) td {
+    background-color: #162032;
+  }
+
+  figcaption {
+    color: #94a3b8;
+  }
+
+  .sorane-diagram,
+  figure.diagram-block {
+    background-color: #ffffff;
+    border-color: #475569;
+  }
+
+  a {
+    color: #7cb3ff;
+  }
+
+  #colophon,
+  section[role="doc-colophon"] {
+    border-top-color: #60a5fa;
+  }
+}
