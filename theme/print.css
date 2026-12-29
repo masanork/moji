@@ -611,6 +611,7 @@ table {
   font-size: 8.5pt;
   line-height: 1.46;
   break-inside: auto;
+  page-break-inside: auto;
 }
 
 thead {
