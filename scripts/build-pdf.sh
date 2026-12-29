@@ -6,29 +6,36 @@ OUT_PDF="${1:-$ROOT_DIR/moji.pdf}"
 
 SORANE_TYPESET="${SORANE_TYPESET:-/home/antigravity/sorane-dev/typeset/target/release/sorane-typeset}"
 BUNSEN_MINCHO="${BUNSEN_MINCHO:-/home/antigravity/fonts/bunsen-mincho/BunsenMincho-v0.24.0/BunsenMincho-VF.otc}"
-BUNSEN_GOTHIC="${BUNSEN_GOTHIC:-/home/antigravity/fonts/bunsen-gothic/BunsenGothic-v0.24.0/BunsenGothic-VF.otc}"
 
 if [[ ! -x "$SORANE_TYPESET" ]]; then
   echo "error: sorane-typeset binary not found or not executable at $SORANE_TYPESET" >&2
   exit 1
 fi
-for f in "$BUNSEN_MINCHO" "$BUNSEN_GOTHIC"; do
-  if [[ ! -f "$f" ]]; then
-    echo "error: required Bunsen font not found at $f" >&2
-    exit 1
-  fi
-done
+if [[ ! -f "$BUNSEN_MINCHO" ]]; then
+  echo "error: required Bunsen Mincho font not found at $BUNSEN_MINCHO" >&2
+  exit 1
+fi
 
 FONT_ARGS=(
-  # Primary book typography: 文選明朝 / 文選ゴシック (load ALL OTC faces: MJ face + GJ face)
+  # Primary serif / body typography: 文選明朝 (load ALL OTC faces: MJ face + GJ face)
   --font-family "文選明朝=${BUNSEN_MINCHO}:*"
-  --font-family "文選ゴシック=${BUNSEN_GOTHIC}:*"
   --font-collection "cjk:${BUNSEN_MINCHO}"
   --font-collection "regular:${BUNSEN_MINCHO}"
-  --font-collection "bold:${BUNSEN_GOTHIC}"
+  --font-collection "bold:${BUNSEN_MINCHO}"
 )
 
-# Regional CJK faces (for explicit JP/SC/TC/KR glyph comparison and CJK fallback)
+# Primary gothic / sans-serif typography: Noto Sans CJK JP
+if [[ -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc ]]; then
+  FONT_ARGS+=(--font-family "Noto Sans CJK JP=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc:0")
+else
+  echo "error: required NotoSansCJK-Regular.ttc not found (install fonts-noto-cjk)" >&2
+  exit 1
+fi
+if [[ -f /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]]; then
+  FONT_ARGS+=(--font-family "Noto Sans CJK JP:bold=/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc:0")
+fi
+
+# Regional CJK serif faces (for explicit JP/SC/TC/KR glyph comparison and CJK fallback)
 if [[ -f /usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc ]]; then
   FONT_ARGS+=(
     --font-family "Noto Serif CJK JP=/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc:0"
@@ -44,12 +51,6 @@ if [[ -f /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc ]]; then
     --font-family "Noto Serif CJK SC:bold=/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc:2"
     --font-family "Noto Serif CJK TC:bold=/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc:3"
   )
-fi
-if [[ -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc ]]; then
-  FONT_ARGS+=(--font-family "Noto Sans CJK JP=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc:0")
-fi
-if [[ -f /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]]; then
-  FONT_ARGS+=(--font-family "Noto Sans CJK JP:bold=/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc:0")
 fi
 
 # Monospace & Latin serif/symbol fallbacks

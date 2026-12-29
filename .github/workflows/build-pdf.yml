@@ -68,31 +68,28 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "ver=${VER}" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Bunsen Mincho & Gothic VF OTC fonts
+      - name: Cache Bunsen Mincho VF OTC font
         id: cache-bunsen
         uses: actions/cache@v4
         with:
-          path: ~/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}
-          key: bunsen-fonts-${{ steps.bunsen.outputs.tag }}
+          path: ~/.cache/bunsen-mincho/${{ steps.bunsen.outputs.tag }}
+          key: bunsen-mincho-${{ steps.bunsen.outputs.tag }}
 
-      - name: Download and verify Bunsen Mincho & Gothic VF OTC
+      - name: Download and verify Bunsen Mincho VF OTC
         if: steps.cache-bunsen.outputs.cache-hit != 'true'
         run: |
           BASE_URL="https://github.com/sorane-dev/moji/releases/download/${{ steps.bunsen.outputs.tag }}"
-          DEST="${HOME}/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}"
+          DEST="${HOME}/.cache/bunsen-mincho/${{ steps.bunsen.outputs.tag }}"
           TMP_DIR="${RUNNER_TEMP}/bunsen-dl"
           mkdir -p "$DEST" "$TMP_DIR"
           curl -fsSL -o "$TMP_DIR/SHA256SUMS.txt" "${BASE_URL}/SHA256SUMS.txt"
           curl -fsSL -o "$TMP_DIR/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip" \
             "${BASE_URL}/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip"
-          curl -fsSL -o "$TMP_DIR/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip" \
-            "${BASE_URL}/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip"
           (
             cd "$TMP_DIR"
-            grep -E "Bunsen(Mincho|Gothic)-${{ steps.bunsen.outputs.ver }}\.zip$" SHA256SUMS.txt | sha256sum -c -
+            grep -E "BunsenMincho-${{ steps.bunsen.outputs.ver }}\.zip$" SHA256SUMS.txt | sha256sum -c -
           )
           unzip -q -o "$TMP_DIR/BunsenMincho-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/mincho"
-          unzip -q -o "$TMP_DIR/BunsenGothic-${{ steps.bunsen.outputs.ver }}.zip" -d "$DEST/gothic"
 
       - name: Resolve sorane-typeset repository and commit SHA
         id: typeset
@@ -142,8 +139,7 @@ jobs:
       - name: Build JIS-B5 book PDF and audit missing glyphs
         env:
           SORANE_TYPESET: /home/runner/.cache/sorane-typeset-bin/sorane-typeset
-          BUNSEN_MINCHO: /home/runner/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}/mincho/BunsenMincho-${{ steps.bunsen.outputs.ver }}/BunsenMincho-VF.otc
-          BUNSEN_GOTHIC: /home/runner/.cache/bunsen-fonts/${{ steps.bunsen.outputs.tag }}/gothic/BunsenGothic-${{ steps.bunsen.outputs.ver }}/BunsenGothic-VF.otc
+          BUNSEN_MINCHO: /home/runner/.cache/bunsen-mincho/${{ steps.bunsen.outputs.tag }}/mincho/BunsenMincho-${{ steps.bunsen.outputs.ver }}/BunsenMincho-VF.otc
           FAIL_ON_MISSING_GLYPHS: "1"
         run: |
           chmod +x scripts/build-pdf.sh
@@ -193,7 +189,7 @@ jobs:
             echo ""
             echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, JIS-B5 Tagged PDF)"
             echo "- **Engine**: \`${{ steps.typeset.outputs.repo }}@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
-            echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc + BunsenGothic-VF.otc)"
+            echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc) + Noto Sans CJK JP"
             echo "- **Glyph Audit**: 0 missing (\`.notdef\`) glyphs"
             echo ""
             echo "<details><summary>Embedded fonts (pdffonts)</summary>"
