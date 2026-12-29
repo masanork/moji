@@ -78,6 +78,18 @@ IVDには計5つのコレクション（`Adobe-Japan1`、`Hanyo-Denshi`、`Moji_
 
 同じ字形であってもコレクションによって異なる異体字セレクタが割り当てられる場合がある。例えば「葛」の旧字形（下の部分が「ヒ」となる字形）は、`Adobe-Japan1`コレクションでは`U+845B U+E0100`（葛󠄀）であるのに対し、`Moji_Joho`コレクションでは`U+845B U+E0102`（葛󠄂）として定義されている。システム間でIVSデータを交換する際は、どのIVDコレクションを基準とするかを統一し、フォント側も対応コレクションの`cmap` Format 14テーブルを備えていることを確認する必要がある。
 
+```mermaid
+flowchart LR
+  BASE["基底文字<br/>葛 (U+845B)"] --> SEQ["IVS 符号列<br/>+ U+E0102"]
+  VS["異体字セレクタ<br/>VS19 (U+E0102)"] --> SEQ
+  SEQ --> CMAP["OpenType<br/>cmap Format 14<br/>(Moji_Joho)"]
+  CMAP --> GLYPH["専用グリフ描画<br/>葛󠄂 (人字形)"]
+  style BASE fill:#f4f7fb,stroke:#1c355e
+  style VS fill:#f4f7fb,stroke:#1c355e
+  style CMAP fill:#f9f6ee,stroke:#8a6d3b
+  style GLYPH fill:#e8eef7,stroke:#1c355e,stroke-width:2px
+```
+
 ## IDC（漢字構成記述文字）
 
 <strong>IDC（Ideographic Description Characters）</strong>は、Unicodeに未収録の漢字やフォントで表示できない漢字の構造を、既存の部首・部品の配置関係によって論理的に記述するための前置演算子文字群である。BMPの`U+2FF0`〜`U+2FFF`に**16文字**（Unicode 15.1で`U+2FFC`〜`U+2FFF`の4文字が追加）、さらに`U+31EF`（減画記号）を加えた計17文字が定義されている。

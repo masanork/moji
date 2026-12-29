@@ -72,6 +72,19 @@ OSやブラウザがUnicodeの符号列を画面や紙面に描画するまで�
 * **`GSUB`テーブル**：字形置換ルールを定義するテーブル。HTMLの`lang`属性に応じた地域字形切替（`locl`）、JIS90/JIS2004字形切替（`jp90`/`jp04`）、縦書き用字形（`vert`）、ルビ用字形（`ruby`）、合字（`liga`）などを制御する。
 * **`GPOS`テーブル**：カーニングや結合文字（濁点・アクセント記号）の精密な位置調整（マーク配置）を担う。
 
+```mermaid
+flowchart LR
+  CP["Unicode 符号列<br/>(IVS / lang 含む)"] --> CMAP["cmap 参照<br/>Format 4/12/14"]
+  CMAP --> GSUB["GSUB 置換<br/>locl / vert / jp04"]
+  GSUB --> GPOS["GPOS 配置<br/>詰め・結合位置"]
+  GPOS --> OUT["描画 / PDF<br/>(+ /ToUnicode)"]
+  style CP fill:#f4f7fb,stroke:#1c355e
+  style CMAP fill:#f4f7fb,stroke:#1c355e
+  style GSUB fill:#f4f7fb,stroke:#1c355e
+  style GPOS fill:#f4f7fb,stroke:#1c355e
+  style OUT fill:#e8eef7,stroke:#1c355e,stroke-width:2px
+```
+
 ### PDFにおける文字コードと`/ToUnicode` CMap
 
 公共情報システムでは住民票の写しや通知書、公文書などをPDFで出力する機会が極めて多い。PDFは本質的に「グリフIDと描画座標の記録」であるため、フォント埋め込み時にグリフIDから元のUnicode文字列（サロゲートペアやIVSを含む）へ逆引きする<strong><code>/ToUnicode</code> CMap</strong>が正しく生成されていないと、「見た目は正しく印刷されるのに、PDF上でテキスト検索やコピー＆ペーストを行うと文字化け・欠落する」という深刻な障害が生じる。また、公文書の長期保存（PDF/A）やアクセシビリティ（PDF/UA）を満たす上でも、組版・帳票エンジンがFormat 14 IVSと正確な`/ToUnicode` CMapを出力できるかを事前に検証する必要がある。
