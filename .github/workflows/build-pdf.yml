@@ -16,6 +16,8 @@ on:
       - "scripts/**"
       - "sorane-mark.toml"
       - ".github/workflows/build-pdf.yml"
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       bunsen_version:
@@ -26,13 +28,17 @@ on:
         description: "Git ref (branch/tag/SHA) of sorane-dev/typeset"
         required: false
         default: ""
+      release_tag:
+        description: "Optional tag (e.g. v2026.12) to create/update a GitHub Release with moji.pdf"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
   group: build-pdf-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   BUNSEN_VERSION: ${{ inputs.bunsen_version || 'bunsen-v0.24.0' }}
@@ -206,3 +212,38 @@ jobs:
           name: moji-pdf
           path: moji.pdf
           retention-days: 30
+
+  publish-release:
+    name: Attach moji.pdf to GitHub Release
+    needs: build-pdf
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built moji.pdf artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: moji-pdf
+          path: dist
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum moji.pdf > SHA256SUMS.txt
+
+      - name: Upload moji.pdf and SHA256SUMS.txt to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
+        working-directory: dist
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" moji.pdf SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" moji.pdf SHA256SUMS.txt \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "日本語文字コード入門 ${TAG}" \
+              --generate-notes
+          fi
+
