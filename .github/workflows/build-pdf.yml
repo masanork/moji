@@ -47,7 +47,7 @@ env:
 
 jobs:
   build-pdf:
-    name: Typeset JIS-B5 PDF (sorane-typeset + 文選明朝)
+    name: Typeset A5 PDF (sorane-typeset + 文選明朝)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout moji manuscripts
@@ -142,7 +142,7 @@ jobs:
           mkdir -p "${HOME}/.cache/sorane-typeset-bin"
           cp target/release/sorane-typeset "${HOME}/.cache/sorane-typeset-bin/sorane-typeset"
 
-      - name: Build JIS-B5 book PDF and audit missing glyphs
+      - name: Build A5 book PDF and audit missing glyphs
         env:
           SORANE_TYPESET: /home/runner/.cache/sorane-typeset-bin/sorane-typeset
           BUNSEN_MINCHO: /home/runner/.cache/bunsen-mincho/${{ steps.bunsen.outputs.tag }}/mincho/BunsenMincho-${{ steps.bunsen.outputs.ver }}/BunsenMincho-VF.otc
@@ -160,11 +160,11 @@ jobs:
 
           info = open("pdfinfo.txt", encoding="utf-8").read()
           assert "Tagged:          yes" in info, "PDF must be Tagged"
-          assert "515.905 x 728.504 pts" in info, f"Expected JIS-B5 page size:\n{info}"
+          assert "419.528 x 595.276 pts" in info, f"Expected A5 page size:\n{info}"
 
           txt = subprocess.check_output(["pdftotext", "moji.pdf", "-"]).decode("utf-8")
           assert len(re.findall(r"\{width=", txt)) == 0, "Literal {width=} leaked into PDF"
-          leaked_bold = re.findall(r"\*\*[^*\n]{1,40}\*\*", txt)
+          leaked_bold = re.findall(r".{0,15}\*\*.{0,15}", txt)
           assert not leaked_bold, f"Unparsed **bold** leaked into PDF: {leaked_bold[:10]}"
 
           required = [
@@ -211,7 +211,7 @@ jobs:
           {
             echo "## Book PDF Build Summary"
             echo ""
-            echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, JIS-B5 Tagged PDF)"
+            echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, A5 Tagged PDF)"
             echo "- **Engine**: \`${{ steps.typeset.outputs.repo }}@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
             echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc) + Noto Sans CJK JP"
             echo "- **Glyph Audit**: 0 missing (\`.notdef\`) glyphs"

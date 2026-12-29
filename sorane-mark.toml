@@ -2,8 +2,8 @@
 title = "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装"
 author = "楠 正憲"
 lang = "ja"
-size = "JIS-B5"
-margin = "20mm 18mm 22mm 18mm"
+size = "A5"
+margin = "15mm 13mm 17mm 13mm"
 writing_mode = "horizontal"
 theme = "theme/print.css"
 output = "moji.pdf"
@@ -33,6 +33,7 @@ entries = [
   "manuscripts/unification.md",
   "manuscripts/code_incident.md",
   "manuscripts/code_ai.md",
+  "manuscripts/appendix.md",
   "manuscripts/backstage.md",
   "manuscripts/end.md",
   "manuscripts/colophon.md",
