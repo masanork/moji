@@ -26,6 +26,7 @@ entries = [
   "manuscripts/code_modern.md",
   "manuscripts/unicode_history.md",
   "manuscripts/unicode_tech.md",
+  "manuscripts/unicode_variants_emoji.md",
   "manuscripts/asia_kanji.md",
   "manuscripts/unicode_impl.md",
   "manuscripts/unicode_practice.md",

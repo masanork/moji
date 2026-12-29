@@ -36,8 +36,8 @@
 |---|---|---|---|
 | **国内JIS規格** | JIS X 0201 / 0208 / 0212 / 0213 | JISC（日本産業標準調査会） | ラテン・片仮名、第1〜第4水準漢字、包摂規準、Shift_JIS附属書 |
 | **国際文字規格** | ISO/IEC 10646 / The Unicode Standard（18.0） | ISO/IEC・Unicode Consortium | 17面構造、CJK統合漢字、UTF-8/16/32、符号位置表 |
-| **Unicode附属書（UAX）** | UAX #9（BiDi）／UAX #15（正規化）／UAX #29（書記素境界） | Unicode Consortium | 双方向テキスト、NFC/NFD/NFKC/NFKD、書記素クラスタ分割規則 |
-| **Unicode技術標準（UTS）** | UTS #10（UCA）／UTS #37（IVD）／UTS #39・#55（セキュリティ） | Unicode Consortium | 照合順序、異体字データベース登録、ホモグラフ・ソースコード防御 |
+| **Unicode附属書（UAX）** | UAX #9・#11・#14・#15・#29・#38・#50 | Unicode Consortium | BiDi、東アジア幅、行分割、正規化、書記素境界、Unihan、縦組み |
+| **Unicode技術標準（UTS）** | UTS #10（UCA）／UTS #37（IVD）／UTS #39・#55／UTS #51 | Unicode Consortium | 照合順序、異体字登録、セキュリティ、絵文字シーケンス規約 |
 | **行政標準文字** | 行政事務標準文字（MJ+）・参照実装フォント・縮退マップ | デジタル庁 | 約7万字の文字集合、当用／追加文字明朝フォント、JIS X 0213代替表 |
 | **同定・包摂基準** | 『文字包摂ガイドライン』（2025年7月改訂） | デジタル庁 | 20の包摂基準（5-1〜5-20）、同定先優先順位、外字同定の実務指針 |
 | **文字情報基盤** | 文字情報基盤（MJ）・IPAmj明朝・IVD `Moji_Joho` | 文字情報技術促進協議会（旧IPA） | MJ文字図形名、約6万字の戸籍・住基関連文字データベース |

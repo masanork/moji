@@ -36,7 +36,7 @@ GitHub Releases で新しいリリースを作成（`v*` タグ）するか、Ac
 
 ## 原稿構成
 
-全4部・14章＋付録（実務検証テストベクタ・主要規格リファレンス）（`manuscripts/` 配下）。目次は `manuscripts/toc.md` を参照。
+全4部・15章＋付録（実務検証テストベクタ・主要規格リファレンス）（`manuscripts/` 配下）。目次は `manuscripts/toc.md` を参照。
 
 ## 関連プロジェクト
 
