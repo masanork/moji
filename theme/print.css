@@ -396,6 +396,7 @@ th {
 }
 
 td {
+  background-color: #ffffff;
   border-bottom: 0.4pt solid #cccccc;
   padding: 1.7mm 2.2mm;
   text-align: left;
