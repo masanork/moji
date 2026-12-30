@@ -8,7 +8,7 @@
 
 Unicodeでは、中国（G）・台湾（T）・日本（J）・韓国（K）・ベトナム（V）など東アジア各地で使われる漢字を、<strong>漢字統合（Han Unification）</strong>という包摂規準のもとで**CJK統合漢字**として統合符号化している。基本領域（URO：`U+4E00`〜`U+9FFF`、当初20,902字）は中国のGB 2312、台湾のCNS 11643（第1・2・14面）、日本のJIS X 0208・JIS X 0212、韓国のKS C 5601を基礎に統合され、その後の拡張A〜Jを経て、Unicode 18.0（2026年）時点のCJK統合漢字総数は**101,997字**（CJK互換漢字等の関連領域を含めると10万字超）に達している。
 
-漢字統合は符号空間とデータ管理の効率化に大きく貢献した一方、国・地域ごとの微妙な字形差が同一コードポイントに統合されるという特性を持つ。例えば「骨」という漢字（`U+9AA8`）は、日本（<span lang="ja">骨</span>）、中国大陸（<span lang="zh-Hans">骨</span>）、台湾（<span lang="zh-Hant">骨</span>）で上部の向きの標準字形が異なるが、Unicodeでは単一の符号位置に統合されており、適切な地域字形を表示するには言語タグ（HTMLの`lang`属性やOpenTypeの`locl`機能）または地域別フォントの指定が必要となる。また、日本国内の人名・地名のように同一言語内で微妙な異体字（「葛󠄀」と「葛󠄂」など）を厳密に書き分ける必要がある場合には、後述する**IVS**を用いる。
+漢字統合は符号空間とデータ管理の効率化に大きく貢献した一方、国・地域ごとの微妙な字形差が同一コードポイントに統合されるという特性を持つ。例えば「骨」という漢字（`U+9AA8`）は、日本（<span lang="ja">骨</span>）、中国大陸（<span lang="zh-Hans">骨</span>）、台湾（<span lang="zh-Hant">骨</span>）で上部の向きの標準字形が異なるが、Unicodeでは単一の符号位置に統合されており、適切な地域字形を表示するには言語タグ（HTMLの`lang`属性やOpenTypeの`locl`機能）または地域別フォントの指定が必要となる。また、日本国内の人名・地名のように同一言語内で微妙な異体字（「葛󠄂」と「葛󠄃」など）を厳密に書き分ける必要がある場合には、後述する**IVS**を用いる。
 
 ## 異体字を表現する5つのレイヤと相互関係
 
@@ -32,7 +32,7 @@ Unicodeでは、中国（G）・台湾（T）・日本（J）・韓国（K）・
 
 <strong>IVS（Ideographic Variation Sequence：漢字異体字シーケンス）</strong>は、基底のCJK統合漢字に第14面（SSP）の異体字セレクタ（VS17〜VS256：`U+E0100`〜`U+E01EF`）を後続させて字形を一意指定する仕組みであり、登録管理は<strong>UTS #37（Unicode Ideographic Variation Database：IVD）</strong>に基づく。
 
-IVDには全6つのコレクション（`Adobe-Japan1`、`Hanyo-Denshi`、`Moji_Joho`、`KRName`、`MSARG`、`UCS2003`、合計約29,642件）が登録されており、日本の実務では以下の3つが中核となる。
+2026年8月3日版のIVDには全6つのコレクション（`Adobe-Japan1`、`CAAPH`、`Hanyo-Denshi`、`KRName`、`Moji_Joho`、`MSARG`）があり、コレクション間の重複を除く29,642件のIVSが登録されている。日本の実務では以下の3つが中核となる。
 
 * **Adobe-Japan1**：Adobeが管理する印刷・DTP向けグリフ集合に対応するコレクション。
 * **Hanyo-Denshi**：汎用電子情報交換環境整備プログラム委員会が登録したコレクション。
@@ -45,7 +45,7 @@ flowchart LR
   BASE["基底文字<br/>葛 (U+845B)"] --> SEQ["IVS 符号列<br/>+ U+E0102"]
   VS["異体字セレクタ<br/>VS19 (U+E0102)"] --> SEQ
   SEQ --> CMAP["OpenType<br/>cmap Format 14<br/>(Moji_Joho)"]
-  CMAP --> GLYPH["専用グリフ描画<br/>葛󠄂 (人字形)"]
+  CMAP --> GLYPH["専用グリフ描画<br/>葛󠄂 (ヒ字形)"]
   style BASE fill:#f4f7fb,stroke:#1c355e
   style VS fill:#f4f7fb,stroke:#1c355e
   style CMAP fill:#f9f6ee,stroke:#8a6d3b
