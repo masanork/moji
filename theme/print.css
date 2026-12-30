@@ -156,8 +156,8 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.13em;
   color: #d4a359;
-  margin: 0 0 10mm 0;
-  padding-bottom: 2.6mm;
+  margin: 0 0 6.5mm 0;
+  padding-bottom: 2.2mm;
   border-bottom: 0.5pt solid rgba(212, 163, 89, 0.48);
   text-align: left;
   text-indent: 0;
@@ -167,25 +167,25 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   column-gap: 2.8mm;
-  margin: 0 0 18mm 0;
+  margin: 0 0 9.5mm 0;
 }
 
 .cover-specimen-card {
   background-color: rgba(7, 17, 32, 0.78);
   border: 0.55pt solid rgba(212, 163, 89, 0.48);
   border-radius: 1.8mm;
-  padding: 3.8mm 1.5mm 2.8mm 1.5mm;
+  padding: 3.2mm 1.5mm 2.4mm 1.5mm;
   text-align: center;
 }
 
 .cover-specimen-card .specimen-glyph {
   font-family: "文選明朝", "Noto Serif CJK JP", serif;
-  font-size: 27pt;
+  font-size: 25.5pt;
   font-weight: 450;
   font-variation-settings: "wght" 450;
-  line-height: 1.22;
+  line-height: 1.20;
   color: #ffffff;
-  margin: 0 0 1.8mm 0;
+  margin: 0 0 1.4mm 0;
   text-align: center;
   text-indent: 0;
 }
@@ -195,7 +195,7 @@ html, body {
   font-size: 6pt;
   line-height: 1.3;
   color: #d4a359;
-  margin: 0 0 0.6mm 0;
+  margin: 0 0 0.5mm 0;
   text-align: center;
   text-indent: 0;
 }
@@ -212,8 +212,8 @@ html, body {
 
 .cover-title-block {
   border-left: 3.2pt solid #c84b31;
-  padding: 1.4mm 0 1.4mm 4.8mm;
-  margin: 0 0 9mm 0;
+  padding: 1.2mm 0 1.2mm 4.8mm;
+  margin: 0 0 6.5mm 0;
 }
 
 .cover-page h1.cover-title {
@@ -225,7 +225,7 @@ html, body {
   letter-spacing: 0.05em;
   color: #ffffff;
   border: none;
-  margin: 0 0 4.2mm 0;
+  margin: 0 0 3.6mm 0;
   padding: 0;
   text-align: left;
   string-set: chapter-title "";
@@ -235,7 +235,7 @@ html, body {
   font-family: "Noto Sans CJK JP", "文選明朝", sans-serif;
   font-size: 10.6pt;
   font-weight: 400;
-  line-height: 1.62;
+  line-height: 1.58;
   color: #dce6f2;
   margin: 0;
   text-align: left;
@@ -244,17 +244,160 @@ html, body {
 
 .cover-page .cover-topics {
   font-family: "Noto Sans CJK JP", sans-serif;
-  font-size: 7.2pt;
-  line-height: 1.55;
+  font-size: 7.1pt;
+  line-height: 1.50;
   letter-spacing: 0.02em;
   color: #b6c7d9;
-  margin: 0;
-  padding: 2.6mm 3.6mm;
-  background-color: rgba(7, 17, 32, 0.70);
+  margin: 0 0 6.2mm 0;
+  padding: 2.3mm 3.4mm;
+  background-color: rgba(7, 17, 32, 0.72);
   border: 0.45pt solid rgba(148, 163, 184, 0.30);
   border-radius: 1.2mm;
   text-align: left;
   text-indent: 0;
+}
+
+.cover-variant-panel {
+  background-color: rgba(6, 15, 29, 0.80);
+  border: 0.5pt solid rgba(212, 163, 89, 0.44);
+  border-radius: 1.6mm;
+  padding: 2.8mm 0 1.8mm 0;
+  margin: 0;
+}
+
+.variant-panel-header {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: baseline;
+  border-bottom: 0.4pt solid rgba(212, 163, 89, 0.30);
+  padding: 0 3.2mm 1.8mm 3.2mm;
+  margin-bottom: 2.4mm;
+}
+
+.cover-page .variant-panel-kicker {
+  font-family: "Noto Sans CJK JP", "DejaVu Sans Mono", sans-serif;
+  font-size: 6.1pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #d4a359;
+  margin: 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-page .variant-panel-scale {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 5.7pt;
+  font-weight: 700;
+  color: #c8d6e5;
+  margin: 0;
+  text-align: right;
+  text-indent: 0;
+}
+
+.variant-matrix {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  column-gap: 1.3mm;
+  row-gap: 1.4mm;
+  padding: 0 3.2mm;
+  margin: 0 0 2.4mm 0;
+}
+
+.variant-cell {
+  border-radius: 1mm;
+  padding: 1.4mm 0 1.2mm 0;
+  text-align: center;
+}
+
+.variant-cell.tier-joyo {
+  background-color: rgba(200, 75, 49, 0.30);
+  border: 0.65pt solid #c84b31;
+}
+
+.variant-cell.tier-jis {
+  background-color: rgba(212, 163, 89, 0.17);
+  border: 0.55pt solid rgba(212, 163, 89, 0.78);
+}
+
+.variant-cell.tier-ivs {
+  background-color: rgba(15, 34, 62, 0.64);
+  border: 0.4pt solid rgba(148, 163, 184, 0.32);
+}
+
+.variant-cell.tier-ivs-mid {
+  background-color: rgba(12, 28, 52, 0.58);
+  border: 0.4pt solid rgba(148, 163, 184, 0.25);
+}
+
+.variant-cell.tier-ivs-deep {
+  background-color: rgba(9, 21, 41, 0.54);
+  border: 0.4pt solid rgba(148, 163, 184, 0.19);
+}
+
+.cover-page .variant-glyph {
+  font-family: "文選明朝", "Noto Serif CJK JP", serif;
+  font-size: 16.5pt;
+  font-weight: 450;
+  font-variation-settings: "wght" 450;
+  line-height: 1.16;
+  color: #ffffff;
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+}
+
+.variant-cell.tier-ivs .variant-glyph {
+  color: #eef4fb;
+}
+
+.variant-cell.tier-ivs-mid .variant-glyph {
+  color: #dce7f3;
+}
+
+.variant-cell.tier-ivs-deep .variant-glyph {
+  color: #c5d6e8;
+}
+
+.variant-panel-footer {
+  display: grid;
+  grid-template-columns: 3.1fr 1fr;
+  align-items: baseline;
+  border-top: 0.35pt solid rgba(148, 163, 184, 0.22);
+  padding: 1.6mm 3.2mm 0 3.2mm;
+}
+
+.cover-page .variant-legend {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 5.5pt;
+  line-height: 1.3;
+  color: #9fb3c8;
+  margin: 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+.cover-page .variant-more {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 5.5pt;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #d4a359;
+  margin: 0;
+  text-align: right;
+  text-indent: 0;
+}
+
+.legend-joyo {
+  color: #e06247;
+}
+
+.legend-jis {
+  color: #d4a359;
+}
+
+.legend-ivs {
+  color: #7fa1c7;
 }
 
 .cover-footer {
