@@ -1,4 +1,4 @@
-<p class="chapter-kicker">CHAPTER 14 · 第14章</p>
+<p class="chapter-kicker">CHAPTER 15 · 第15章</p>
 
 # 文字コードに起因する事故とセキュリティ
 

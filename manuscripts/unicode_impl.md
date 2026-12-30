@@ -1,8 +1,8 @@
-<p class="chapter-kicker">CHAPTER 10 · 第10章</p>
+<p class="chapter-kicker">CHAPTER 11 · 第11章</p>
 
-# OS・フォント・DB・Webにおける文字コードの実装
+# OS・DB・Web・PDFにおける文字コードの実装
 
-前章までで文字コードの規格と歴史を概観した。実際の公共情報システムでは、文字コードは単体で機能するわけではなく、OS・ファイルシステム・フォント描画エンジン・データベース（RDBMS）・Webブラウザ・PDFといった各レイヤーの実装が噛み合って初めて正しく表示・検索・保存される。本章では、現代のシステムを構成する主要基盤における文字コードと外字の実装を解説する。
+前章ではフォントファイルの内部構造、メタデータ、ヒンティング、次世代規格を確認した。実際の公共情報システムでは、文字コードとフォントは単体で機能するわけではなく、OS・ファイルシステム・テキストシェーピングエンジン・データベース（RDBMS）・Webブラウザ・PDFといった各レイヤーの実装が噛み合って初めて正しく表示・検索・保存される。本章では、現代のシステムを構成する主要基盤における文字コードと外字の実装を解説する。
 
 ## 主要OSにおける文字コード実装
 
@@ -68,11 +68,7 @@ Linuxのファイルシステム（ext4、XFS等）はファイル名を単な�
 
 OSやブラウザがUnicodeの符号列を画面や紙面に描画するまでには、<strong>テキストシェーピング（Text Shaping）</strong>と呼ばれる重要な処理が介在する。現代ではオープンソースの**HarfBuzz**（Linux、Android、Chrome、Firefox、LibreOffice、`sorane-typeset`等）、Windowsの**DirectWrite**、macOS/iOSの**CoreText**がこれを担っている。
 
-テキストシェーピングエンジンは、OpenTypeフォント内部の以下のテーブルを参照してグリフを決定・配置する。
-
-* **`cmap`テーブル**：Unicodeコードポイントからフォント内のグリフID（GID）への対応表。BMP用のFormat 4、追加面（SIP/TIP等）用のFormat 12に加え、IVS/SVSシーケンスを専用グリフへ写像するための<strong>Format 14（Unicode Variation Sequences）</strong>が行政事務標準文字の異体字表示の要となる。
-* **`GSUB`テーブル**：字形置換ルールを定義するテーブル。HTMLの`lang`属性に応じた地域字形切替（`locl`）、JIS90/JIS2004字形切替（`jp90`/`jp04`）、縦書き用字形（`vert`）、ルビ用字形（`ruby`）、合字（`liga`）などを制御する。
-* **`GPOS`テーブル**：カーニングや結合文字（濁点・アクセント記号）の精密な位置調整（マーク配置）を担う。
+テキストシェーピングエンジンは、第10章で解説したOpenTypeフォント内部のテーブル群——Unicode符号列（BMP・追加面・IVS/SVS）をグリフID（GID）へ写像する<strong><code>cmap</code>（Format 4/12/14）</strong>、地域字形（<code>locl</code>）・JIS90/JIS2004切替（<code>jp90</code>/<code>jp04</code>）・縦書き（<code>vert</code>）・ルビ（<code>ruby</code>）・合字（<code>liga</code>）を置換する<strong><code>GSUB</code></strong>、カーニングや結合文字の精密配置・約物詰めを担う<strong><code>GPOS</code></strong>——を順に解釈してグリフを決定・配置する。複数面OTCを使う場合のOS別フォールバック設定（FontLink・Fontconfig・Core Text）やヒンティング・可変軸の挙動差については第10章を参照されたい。
 
 ```mermaid
 flowchart LR
@@ -89,7 +85,7 @@ flowchart LR
 
 ### PDFにおける文字コードと`/ToUnicode` CMap
 
-公共情報システムでは住民票の写しや通知書、公文書などをPDFで出力する機会が極めて多い。PDFは本質的に「グリフIDと描画座標の記録」であるため、フォント埋め込み時にグリフIDから元のUnicode文字列（サロゲートペアやIVSを含む）へ逆引きする<strong><code>/ToUnicode</code> CMap</strong>が正しく生成されていないと、「見た目は正しく印刷されるのに、PDF上でテキスト検索やコピー＆ペーストを行うと文字化け・欠落する」という深刻な障害が生じる。また、公文書の長期保存（PDF/A）やアクセシビリティ（PDF/UA）を満たす上でも、組版・帳票エンジンがFormat 14 IVSと正確な`/ToUnicode` CMapを出力できるかを事前に検証する必要がある。
+公共情報システムでは住民票の写しや通知書、公文書などをPDFで出力する機会が極めて多い。PDFは本質的に「グリフIDと描画座標の記録」であるため、フォント埋め込み時にグリフIDから元のUnicode文字列（サロゲートペアやIVSを含む）へ逆引きする<strong><code>/ToUnicode</code> CMap</strong>が正しく生成されていないと、「見た目は正しく印刷されるのに、PDF上でテキスト検索やコピー＆ペーストを行うと文字化け・欠落する」という深刻な障害が生じる。また第10章で示したとおり、可変フォントのPDF出力では書体選択ウェイトと可変軸の併用が必要な環境があるほか、同一GIDを複数IVSが共有するフォントではPDF抽出ツールによって復元される符号列が異なりうる。公文書の長期保存（PDF/A）やアクセシビリティ（PDF/UA）を満たす上でも、組版・帳票エンジンがFormat 14 IVSと正確な`/ToUnicode` CMapを出力できるかを事前に検証し、印刷用原本文字列はPDFとは別に保持する必要がある。
 
 ## データベース（RDBMS）における文字コード実装
 
