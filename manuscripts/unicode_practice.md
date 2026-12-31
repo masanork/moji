@@ -17,7 +17,7 @@
 | **C# / .NET** | UTF-16 | `Length` → **2** / **3** | UTF-16符号単位 | `System.Text.Rune`、**`StringInfo`**（.NET 5+で完全EGC対応） |
 | **Python 3** | PEP 393（1/2/4バイト固定幅配列） | `len()` → **1** / **2** | コードポイント | `regex` モジュール（`\X`）、`PyICU` |
 | **Ruby** | CSI（文字列ごとに保持、既定UTF-8） | `length` → **1** / **2** | コードポイント | **`String#grapheme_clusters`**（Ruby 2.5+） |
-| **JavaScript / TS** | UTF-16 | `length` → **2** / **3** | UTF-16符号単位 | **`Intl.Segmenter`**（ES2022+／主要ランタイム標準） |
+| **JavaScript / TS** | UTF-16 | `length` → **2** / **3** | UTF-16符号単位 | **`Intl.Segmenter`**（ECMA-402／主要ブラウザ・ランタイム標準） |
 | **Rust** | UTF-8（妥当性保証） | `len()` → **4** / **7**（バイト） | バイト（`.chars()`はコードポイント） | **`unicode-segmentation`**、`icu4x` |
 | **Go** | 任意バイト列（慣例UTF-8） | `len()` → **4** / **7**（バイト） | バイト（`rune`はコードポイント） | `rivo/uniseg`、`golang.org/x/text` |
 | **Swift** | UTF-8（Swift 5+） | `count` → **1** / **1** | **書記素クラスタ** | 言語標準の `Character` 型でネイティブ対応 |
@@ -44,7 +44,7 @@ C#の`string`もUTF-16であり、`Length`や`Substring()`はJavaと同じくUTF
 
 Python 3の`str`型はUnicodeコードポイント列を抽象化している。標準実装のCPython（3.3以降、**PEP 393**）では、文字列に含まれる最大コードポイントに応じて内部メモリを1バイト（Latin-1）・2バイト（UCS-2）・4バイト（UCS-4）の固定幅配列として自動選択する設計であり、内部表現はUTF-8ではない。
 
-そのため、`len("𠮷")`は`1`となりサロゲートペアを意識せずに済む一方、**IVSを含む文字は2コードポイントとして扱われる（`len("葛󠄂") == 2`）**。文字列スライス（`s[:1]`）を行うと異体字セレクタが欠落して基底文字だけが残るため、書記素クラスタ単位の処理にはサードパーティの`regex`ライブラリ（`\X`）や`PyICU`を併用する。ファイル入出力時はWindows環境での既定エンコーディング差異を避けるため、常に`open(..., encoding="utf-8")`を明示する。
+そのため、`len("𠮷")`は`1`となりサロゲートペアを意識せずに済む一方、**IVSを含む文字は2コードポイントとして扱われる（`len("葛󠄂") == 2`）**。文字列スライス（`s[:1]`）を行うと異体字セレクタが欠落して基底文字だけが残るため、書記素クラスタ単位の処理にはサードパーティの`regex`ライブラリ（`\X`）や`PyICU`を併用する。標準ライブラリの<strong><code>unicodedata</code></strong>モジュールでは正規化（`normalize`）、一般カテゴリ（`category`）、東アジア文字幅（`east_asian_width`）および参照Unicode版（`unidata_version`）を取得でき、大文字・小文字を区別しない比較には`str.lower()`ではなく<strong><code>str.casefold()</code></strong>を用いる。ファイル入出力時はWindows環境での既定エンコーディング差異を避けるため、常に`open(..., encoding="utf-8")`またはUTF-8モード（`PYTHONUTF8=1`／PEP 686によりPython 3.15で既定化）を明示する。
 
 ### Ruby
 
@@ -56,7 +56,7 @@ Ruby 2.5以降では標準メソッド<strong><code>String#grapheme_clusters</co
 
 ブラウザ・Node.js・Deno・Electron・Tauriのすべてで、JavaScriptの`string`はUTF-16符号単位列として定義されている。そのため、`"𠮷野家".length`は`4`（`"𠮷"`が2符号単位）、`"葛󠄂城市".length`は`5`（`"葛󠄂"`が基底1＋IVS2＝3符号単位）となる。
 
-スプレッド構文（`[...text]`）や`Array.from(text)`は**コードポイント単位**で反復するためサロゲートペア（`"𠮷"`）は保てるが、**IVS（`"葛󠄂"`）を基底文字とセレクタに分離してしまう**。したがって、`Array.from(text).reverse().join("")`のようなコードはIVSを破壊するバグとなる。IVSや結合文字を正しく扱うには、標準APIの<strong><code>Intl.Segmenter</code></strong>を用いて書記素クラスタ単位で処理する。
+スプレッド構文（`[...text]`）や`Array.from(text)`は**コードポイント単位**で反復するためサロゲートペア（`"𠮷"`）は保てるが、**IVS（`"葛󠄂"`）を基底文字とセレクタに分離してしまう**。したがって、`Array.from(text).reverse().join("")`のようなコードはIVSを破壊するバグとなる。IVSや結合文字を正しく扱うには、ECMA-402標準APIの<strong><code>Intl.Segmenter</code></strong>を用いて書記素クラスタ単位で処理する（`granularity: "word"`を指定すればICU/CLDRに基づく日本語の単語分割も行える）。また、日本語の辞書順比較や数値順ソート（例：`第2条` ＜ `第10条`）には<strong><code>Intl.Collator("ja", { numeric: true, sensitivity: "variant" })</code></strong>を活用する。
 
 ```javascript
 const city = "葛󠄂城市"; // 葛(U+845B) + VS19(U+E0102) + 城 + 市
@@ -73,7 +73,7 @@ console.log(graphemes.length);  // 3 (見た目上の文字数)
 
 ### Rust・Go・Swift
 
-* **Rust**：`String`および`&str`は言語レベルで妥当なUTF-8バイト列であることが保証される。`.len()`はバイト数、`.chars()`はUnicodeスカラ値（コードポイント）列を返す。書記素クラスタ単位の処理には`unicode-segmentation`クレート（`.graphemes(true)`）や`icu4x`を、Shift_JIS等との相互変換には`encoding_rs`クレートを用いる。
+* **Rust**：`String`および`&str`は言語レベルで妥当なUTF-8バイト列であることが保証される。`.len()`はバイト数、`.chars()`はUnicodeスカラ値（コードポイント）列を返す。書記素クラスタ単位の処理には`unicode-segmentation`クレート（`.graphemes(true)`）や、第11章で解説したモジュール式国際化基盤<strong><code>icu4x</code></strong>（`icu::segmenter`・`icu::collator`・`icu::normalizer`等）を、Shift_JIS等との相互変換にはWHATWG準拠の`encoding_rs`クレートを用いる。
 * **Go**：`string`は不変の任意バイト列（慣例としてUTF-8）であり、`len()`はバイト数、`for _, r := range s`はコードポイント（`rune`）単位で反復する。書記素クラスタ分割には`rivo/uniseg`、正規化や文字コード変換には`golang.org/x/text`パッケージを活用する。
 * **Swift**：Swift 5（2019年）以降、内部表現がUTF-8へ統一された上、標準の`Character`型自体が**UAX #29の書記素クラスタ**として設計されている。`"𠮷".count`も`"葛󠄂".count`も標準のまま`1`を返すため、現代の言語の中で最も安全にUnicode文字列を扱える設計となっている。
 
@@ -133,12 +133,13 @@ flowchart LR
 
 HTMLの`<input maxlength="10">`は**UTF-16符号単位**でカウントするため、`𠮷`（2単位）や`葛󠄂`（3単位）を含む氏名は10文字未満でも入力が途中で打ち切られ、最悪の場合はIVSセレクタだけが削られて別字形へ変質する。画面側では安易に`maxlength`属性に頼らず、書記素クラスタ単位（`Intl.Segmenter`等）で論理文字数を検証し、DB・API側には1漢字あたり最大2コードポイント／UTF-8最大8バイトを収容できる物理上限を設定する二段構えの設計が不可欠である。
 
-### 正規表現による日本語バリデーションの罠
+### 正規表現による日本語バリデーションの罠（UTS #18）
 
-入力チェックや形態素処理で長年使い回されてきた古い正規表現には、Unicode多漢字時代の重大な落とし穴が潜んでいる。
+入力チェックや形態素処理で長年使い回されてきた古い正規表現には、Unicode多漢字時代の重大な落とし穴が潜んでいる。Unicode正規表現の標準仕様は<strong>UTS #18（Unicode Regular Expressions）</strong>でレベル1〜3に分けて定義されており、実務では以下の点に留意する必要がある。
 
 * **`[一-龠]`や`[亜-熙]`の破綻**：JIS X 0208時代の慣用表現である`[亜-熙]`は第1・第2水準漢字の並び順に依存するため、Unicodeでは無関係な漢字を大量に含む一方、拡張漢字を取りこぼす。`[一-龠]`（`U+4E00`〜`U+9FA0`）であっても、**BMP外漢字（`𠮷` `U+20BB7`・`𠮟` `U+20B9F`等）、CJK拡張A〜J、CJK互換漢字（`塚` `U+FA10`等）、さらに繰り返し記号「`々`」（`U+3005`）や「`ヶ`」（`U+30F6`）、IVSセレクタをすべて弾いてしまう**。
-* **Unicodeプロパティエスケープと書記素クラスタの活用**：現代の正規表現エンジン（JavaScript `/u`・`/v`フラグ、Python `regex`モジュール、Java、Ruby、Rust `regex`等）では、符号位置の範囲直書きを避け、<strong><code>\p{Script=Han}</code></strong>（漢字全般）や<strong><code>\p{Ideographic}</code></strong>、異体字セレクタ（`[\u{E0100}-\u{E01EF}]`）を組み合わせるか、書記素クラスタ単位の<strong><code>\X</code></strong>を用いて判定する。なおJavaScriptで`/u`フラグを付け忘れるとサロゲートペアが2文字に分解されてマッチが壊れる点にも注意が必要である。
+* **`\p{Script=...}` vs `\p{Script_Extensions=...}`（`scx`）の罠**：現代の正規表現エンジンでは符号位置の範囲直書きを避け、<strong><code>\p{Script=Han}</code></strong>や<strong><code>\p{Ideographic}</code></strong>を活用する。ただし長音符「`ー`」（`U+30FC`）や踊り字「`々`」（`U+3005`）・「`〆`」（`U+3006`）のように複数スクリプトで共用される文字は`Script=Common`に分類されるため、`\p{Script=Katakana}`や`\p{Script=Han}`だけでは取りこぼす。共用文字も含めて判定するには **`\p{Script_Extensions=Katakana}`**（`scx`）を使い分ける。
+* **エンジン間の対応差と `/v` フラグ**：JavaScriptの `/u` フラグを忘れるとサロゲートペアが分断されるほか、ES2024の **`/v`（`unicodeSets`）フラグ**では集合演算（`[\p{Script_Extensions=Han}--\p{Unified_Ideograph}]` 等）や複数コードポイントの文字列プロパティ（`\p{RGI_Emoji}`）が標準利用できる。一方、Python標準の `re` モジュールは `\p{...}` や書記素クラスタ `\X` に非対応（サードパーティの `regex` が必要）、Go標準の `regexp`（RE2ベース）も `\X` に非対応といったエンジン差があるため、採用言語のUTS #18準拠度を確認して設計する必要がある。
 
 ### 波ダッシュ問題・ハイフン群・CP932変換表差
 

@@ -18,7 +18,7 @@
 - [第9章 東アジアの漢字文字コード事情](asia_kanji.md)
 
 ### 第III部 実装・運用・セキュリティ
-- [第10章 フォントファイルの仕様・ヒンティング・次世代規格](font_tech.md)
+- [第10章 フォント仕様・多漢字タイポグラフィ・次世代規格](font_tech.md)
 - [第11章 OS・DB・Web・PDFにおける文字コードの実装](unicode_impl.md)
 - [第12章 Unicodeによるシステム開発の実践](unicode_practice.md)
 - [第13章 文字とアイデンティティ管理](code_ops.md)

@@ -61,7 +61,7 @@ fi
   --sectionize \
   --highlight \
   --allow-safe-html \
-  --title "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装" \
+  --title "日本語文字コード入門 —— 公共情報システムを支える文字基盤の設計と実装" \
   --author "楠 正憲" \
   --lang ja \
   --publisher "楠 正憲" \
