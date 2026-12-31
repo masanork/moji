@@ -33,14 +33,7 @@ DEFAULT_GJ_SOURCES = Path("/Users/masanork/Downloads/BunsenMincho-v0.24.0/GJ/sou
 DEFAULT_MJI_XLSX = Path("/Users/masanork/repo/gjs/data/sources/MJ/mji.00602.xlsx")
 DEFAULT_MJIH_CSV = Path("/Users/masanork/repo/gjs/data/sources/MJIH00201.csv")
 DEFAULT_MJSU_JSON = Path("/Users/masanork/repo/gjs/data/sources/mojikiban/MJSU.1.2.0.json")
-DEFAULT_SUB_MJ = Path(
-    "/Users/masanork/Library/Mobile Documents/com~apple~CloudDocs/Backup/202403DL/"
-    "文字要件に関する関係資料等_1/03_01substitute_jisx0213_mj.txt"
-)
-DEFAULT_SUB_GJ = Path(
-    "/Users/masanork/Library/Mobile Documents/com~apple~CloudDocs/Backup/202403DL/"
-    "文字要件に関する関係資料等_1/03_02substitute_jisx0213_gj.txt"
-)
+DEFAULT_FALLBACK_CSV = Path("/Users/masanork/repo/tayori/vendor/soroe/vendor/jisx0213_fallback.csv")
 DEFAULT_UNICODE_DATA = Path("/Users/masanork/repo/gjs/data/sources/unicode/UnicodeData.txt")
 DEFAULT_OVERRIDES = Path("/Users/masanork/repo/moji/data/jisx0213-default-overrides.json")
 
@@ -282,53 +275,44 @@ def load_mjsu_json(path: Path) -> Dict[str, Tuple[int, str]]:
     return out
 
 
-def load_substitute_mj(path: Path) -> Tuple[Dict[int, Tuple[int, int]], Dict[Tuple[int, int], Tuple[int, int]]]:
-    """Read CP932 Digital Agency MJ substitute map.
+def load_fallback_csv(
+    path: Path,
+) -> Tuple[
+    Dict[int, Tuple[int, int]],
+    Dict[Tuple[int, int], Tuple[int, int]],
+    Dict[int, Tuple[int, int]],
+]:
+    """Read official 1.0 JIS X 0213 substitute map indexed by UCS/PUP code point.
 
-    Returns (single_map[src_cp] = (dst_cp, cat), ivs_map[(base, vs)] = (dst_cp, cat)).
+    Returns (sub_mj_single, sub_mj_ivs, sub_gj_cp) where each value is (dst_cp, kubun).
+    kubun 1 = 異体字変換 (variant), kubun 2 = 非異体字変換 (approximate fallback).
     """
-    single_map: Dict[int, Tuple[int, int]] = {}
-    ivs_map: Dict[Tuple[int, int], Tuple[int, int]] = {}
-    with path.open(encoding="cp932") as f:
-        next(f, None)
-        for raw in f:
-            parts = raw.rstrip("\r\n").split("\t")
-            if len(parts) < 3:
+    sub_mj_single: Dict[int, Tuple[int, int]] = {}
+    sub_mj_ivs: Dict[Tuple[int, int], Tuple[int, int]] = {}
+    sub_gj_cp: Dict[int, Tuple[int, int]] = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            kind = (row.get("kind") or "").strip()
+            src_s = (row.get("source") or "").strip()
+            dst_s = (row.get("target") or "").strip()
+            kubun_s = (row.get("kubun") or "").strip()
+            if kubun_s not in ("1", "2"):
                 continue
-            src_s, dst_s, cat_s = parts[0].strip(), parts[1].strip(), parts[2].strip()
-            if not cat_s.isdigit():
-                continue
-            cat = int(cat_s)
-            if cat not in (1, 2):
-                continue
+            kubun = int(kubun_s)
             dst_cps = parse_u_codes(dst_s)
             if len(dst_cps) != 1 or dst_cps[0] in PLACEHOLDER_CPS:
                 continue
+            dst_cp = dst_cps[0]
             src_cps = parse_u_codes(src_s)
-            if len(src_cps) == 1:
-                single_map[src_cps[0]] = (dst_cps[0], cat)
-            elif len(src_cps) == 2:
-                ivs_map[(src_cps[0], src_cps[1])] = (dst_cps[0], cat)
-    return single_map, ivs_map
-
-
-def load_substitute_gj(path: Path) -> Dict[str, Tuple[Optional[int], int]]:
-    """Read CP932 Digital Agency GJ substitute map: GJxxxxxx -> (dst_cp_or_None, cat)."""
-    out: Dict[str, Tuple[Optional[int], int]] = {}
-    with path.open(encoding="cp932") as f:
-        next(f, None)
-        for raw in f:
-            parts = raw.rstrip("\r\n").split("\t")
-            if len(parts) < 3:
-                continue
-            gj, dst_s, cat_s = parts[0].strip().upper(), parts[1].strip(), parts[2].strip()
-            if not gj.startswith("GJ") or not cat_s.isdigit():
-                continue
-            cat = int(cat_s)
-            dst_cps = parse_u_codes(dst_s)
-            dst = dst_cps[0] if (len(dst_cps) == 1 and dst_cps[0] not in PLACEHOLDER_CPS) else None
-            out[gj] = (dst, cat)
-    return out
+            if kind == "single" and len(src_cps) == 1:
+                src_cp = src_cps[0]
+                if 0x100000 <= src_cp <= 0x10FFFD:
+                    sub_gj_cp[src_cp] = (dst_cp, kubun)
+                else:
+                    sub_mj_single[src_cp] = (dst_cp, kubun)
+            elif kind == "sequence" and len(src_cps) == 2:
+                sub_mj_ivs[(src_cps[0], src_cps[1])] = (dst_cp, kubun)
+    return sub_mj_single, sub_mj_ivs, sub_gj_cp
 
 
 def load_compat_decomp(path: Path) -> Dict[int, int]:
@@ -437,8 +421,7 @@ def main() -> None:
     parser.add_argument("--mji-xlsx", type=Path, default=DEFAULT_MJI_XLSX)
     parser.add_argument("--mjih-csv", type=Path, default=DEFAULT_MJIH_CSV)
     parser.add_argument("--mjsu-json", type=Path, default=DEFAULT_MJSU_JSON)
-    parser.add_argument("--sub-mj", type=Path, default=DEFAULT_SUB_MJ)
-    parser.add_argument("--sub-gj", type=Path, default=DEFAULT_SUB_GJ)
+    parser.add_argument("--fallback-csv", type=Path, default=DEFAULT_FALLBACK_CSV)
     parser.add_argument("--unicode-data", type=Path, default=DEFAULT_UNICODE_DATA)
     parser.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
     parser.add_argument("-o", "--out", type=Path, required=True)
@@ -452,13 +435,12 @@ def main() -> None:
     mji_meta = load_mji_xlsx(args.mji_xlsx)
     mjih_map = load_mjih_csv(args.mjih_csv)
     mjsu_map = load_mjsu_json(args.mjsu_json)
-    sub_mj_single, sub_mj_ivs = load_substitute_mj(args.sub_mj)
-    sub_gj = load_substitute_gj(args.sub_gj)
+    sub_mj_single, sub_mj_ivs, sub_gj_cp = load_fallback_csv(args.fallback_csv)
     compat_decomp = load_compat_decomp(args.unicode_data)
     jis04_ids, jp90_ids, jp90_ivs = load_overrides(args.overrides)
     print(
         f"  mji={len(mji_meta)}, mjih={len(mjih_map)}, mjsu={len(mjsu_map)}, "
-        f"sub_mj=({len(sub_mj_single)}+{len(sub_mj_ivs)}), sub_gj={len(sub_gj)}, "
+        f"fallback_mj=({len(sub_mj_single)}+{len(sub_mj_ivs)}), fallback_gj={len(sub_gj_cp)}, "
         f"compat={len(compat_decomp)}, jis04_overrides={len(jis04_ids)}",
         file=sys.stderr,
     )
@@ -553,7 +535,9 @@ def main() -> None:
             # Prefer not redirecting a J1-J4 base away from itself unless it is compat.
             if cp_jis_info.get(base_cp, (5, "", ""))[0] >= 4 or is_compat_cp(base_cp):
                 shrink_target[base_cp] = dst_cp
-    for src_cp, (dst_cp, _cat) in sub_mj_single.items():
+    for src_cp, (dst_cp, kubun) in sub_mj_single.items():
+        if kubun != 1:
+            continue
         if src_cp != dst_cp and src_cp not in shrink_target:
             if cp_jis_info.get(src_cp, (5, "", ""))[0] >= 4 or is_compat_cp(src_cp):
                 shrink_target[src_cp] = dst_cp
@@ -615,12 +599,12 @@ def main() -> None:
             group_other_bases[rep].add(src_cp)
             active_reps.add(rep)
 
-    # (c) MJSU / sub_mj entries whose resolved (base, vs) points to a different representative.
+    # (c) MJSU / official fallback kubun=1 entries whose resolved (base, vs) points to a different representative.
     for mj_id, (base_cp, vs, _gid) in mj_resolved.items():
         dst_cp: Optional[int] = None
         if mj_id in mjsu_map:
             dst_cp = mjsu_map[mj_id][0]
-        elif vs is not None and (base_cp, vs) in sub_mj_ivs:
+        elif vs is not None and (base_cp, vs) in sub_mj_ivs and sub_mj_ivs[(base_cp, vs)][1] == 1:
             dst_cp = sub_mj_ivs[(base_cp, vs)][0]
         if dst_cp is None:
             continue
@@ -629,10 +613,10 @@ def main() -> None:
             group_other_bases[rep].add(base_cp)
             active_reps.add(rep)
 
-    # (d) Every GJ category 1 & 2 character joins its substitute target group.
+    # (d) Every GJ kubun=1 (variant) character matched by PUP code point joins its target group.
     for _, gj_id, gj_cp in gj_entries_raw:
-        sub = sub_gj.get(gj_id)
-        if not sub or sub[0] is None or sub[1] not in (1, 2):
+        sub = sub_gj_cp.get(gj_cp)
+        if not sub or sub[1] != 1:
             continue
         rep = resolve_rep(sub[0])
         if rep in mj_c12:
@@ -709,9 +693,9 @@ def main() -> None:
                 tag = "JIS90" if ((other_cp, vs) in jp90_ivs or ivs_mj in jp90_ids) else "IVS"
                 add_member(ivs_mj, chr(other_cp) + chr(vs), fmt_seq(other_cp, vs), tag, "ivs", "ivs")
 
-        # 4. GJ characters shrinking to this representative
-        for gj_id, gj_cp, cat in sorted(group_gj.get(rep_cp, []), key=lambda x: x[0]):
-            add_member(gj_id, chr(gj_cp), fmt_cp(gj_cp), f"GJ区分{cat}", "gj", "gj")
+        # 4. GJ kubun=1 variant characters shrinking to this representative
+        for gj_id, gj_cp, _cat in sorted(group_gj.get(rep_cp, []), key=lambda x: x[0]):
+            add_member(gj_id, chr(gj_cp), fmt_cp(gj_cp), "GJ異体", "gj", "gj")
 
         if len(members) < 2:
             continue
@@ -815,14 +799,21 @@ def main() -> None:
             if rep_key in group_keys_in_part2:
                 group_key = rep_key
         else:
-            # Check shrinkage target (MJSU / compat / sub_mj)
+            # Check variant shrinkage target (MJSU / compat / kubun=1) vs kubun=2 approximation
             dst_cp: Optional[int] = None
+            approx_cp: Optional[int] = None
             if mj_id in mjsu_map:
                 dst_cp = mjsu_map[mj_id][0]
             elif vs is None and base_cp in shrink_target:
                 dst_cp = shrink_target[base_cp]
             elif vs is not None and (base_cp, vs) in sub_mj_ivs:
-                dst_cp = sub_mj_ivs[(base_cp, vs)][0]
+                cand, kubun = sub_mj_ivs[(base_cp, vs)]
+                if kubun == 1:
+                    dst_cp = cand
+                else:
+                    approx_cp = cand
+            elif vs is None and base_cp in sub_mj_single and sub_mj_single[base_cp][1] == 2:
+                approx_cp = sub_mj_single[base_cp][0]
 
             if dst_cp is not None:
                 dst_rep = resolve_rep(dst_cp)
@@ -834,6 +825,11 @@ def main() -> None:
                 elif vs is not None and dst_key in group_keys_in_part2:
                     sub_line = f"→ {chr(base_cp)} IVS"
                     group_key = dst_key
+            elif approx_cp is not None:
+                if approx_cp in mj_c12:
+                    sub_line = f"≈ {chr(approx_cp)} (近似)"
+                else:
+                    sub_line = f"≈ {fmt_cp(approx_cp)} (近似)"
             elif vs is not None and base_key in group_keys_in_part2:
                 sub_line = f"→ {chr(base_cp)} IVS"
                 group_key = base_key
@@ -872,27 +868,28 @@ def main() -> None:
 
     for num, gj_id, gj_cp in gj_entries_raw:
         badge = "GJ2" if num >= 9176 else "GJ"
-        sub = sub_gj.get(gj_id)
+        sub = sub_gj_cp.get(gj_cp)
         group_key = None
         if sub is not None:
-            dst_cp, cat = sub
-            if dst_cp is not None and cat in (1, 2):
+            dst_cp, kubun = sub
+            if kubun == 1:
                 dst_rep = resolve_rep(dst_cp)
                 dst_key = fmt_cp(dst_rep)
                 if dst_rep in mj_c12:
-                    sub_line = f"→ {chr(dst_rep)} (区分{cat})"
+                    sub_line = f"→ {chr(dst_rep)} (異体)"
                     if dst_key in group_keys_in_part2:
                         group_key = dst_key
                 else:
-                    sub_line = f"→ {fmt_cp(dst_cp)} (区分{cat})"
-            elif cat == 3:
-                sub_line = "縮退なし (区分3)"
+                    sub_line = f"→ {fmt_cp(dst_cp)} (異体)"
             else:
-                sub_line = f"区分{cat}"
+                if dst_cp in mj_c12:
+                    sub_line = f"≈ {chr(dst_cp)} (近似)"
+                else:
+                    sub_line = f"≈ {fmt_cp(dst_cp)} (近似)"
         elif num >= 9176:
             sub_line = "GJ 2.0追加"
         else:
-            sub_line = "暫定私用"
+            sub_line = "代替なし (区分3)"
 
         entry = {
             "id": gj_id,
@@ -917,7 +914,8 @@ def main() -> None:
         "MJ文字情報一覧表 変体仮名編 Ver.002.01、および MJ縮退マップ MJSU 1.2.0"
         "（いずれも IPA / 文字情報技術促進協議会、CC BY-SA 2.1 JP）を利用しており、本別冊全体も CC BY-SA 2.1 JP で配布します"
         "（本編『日本語文字コード入門』とはライセンス境界を分離しています）。\n"
-        f"追加文字 GJ 2.0（収録 {len(gj_entries):,} 字）および JIS X 0213 への代替マップ 1.0版はデジタル庁公開資料に基づきます。"
+        f"追加文字 GJ 2.0（収録 {len(gj_entries):,} 字）および JIS X 0213 への代替マップ 1.0版（PUP符号位置照合・第2部は区分1：異体字変換のみ収録、"
+        "区分2：非異体字近似代替は第1部カードに ≈ 参考表示）はデジタル庁公開資料に基づきます。"
         "標本グリフには 文選明朝（BunsenMincho-VF v0.24.0 / IPA Font License v1.0・SIL OFL 1.1）を使用し、"
         "UnicodeData.txt / IVD 2026-08-03（Unicode-3.0）と照合して JIS X 0213:2004 既定字形で組版しています。"
     )
@@ -957,8 +955,8 @@ def main() -> None:
             },
             {
                 "kind": "variant-groups",
-                "title": "第2部 異体字・縮退グループ総覧（IVS・縮退・互換漢字・GJ統合）",
-                "subtitle": "全 Moji_Joho IVS 字形違いと MJ/GJ 縮退マップ・CJK互換漢字を統合。代表字の JIS 水準順→UCS 順で配列。",
+                "title": "第2部 異体字・縮退グループ総覧（IVS・縮退・互換漢字・GJ異体）",
+                "subtitle": "全 Moji_Joho IVS・MJSU・代替マップ 1.0版 区分1（異体字変換）・CJK互換漢字を統合。区分2（近似代替）は除外。",
                 "thumb_label": "異体",
                 "chips_per_row": 8,
                 "groups": variant_groups,
@@ -978,12 +976,12 @@ def main() -> None:
     print(f"Variant groups: {len(variant_groups)} (total member chips: {total_variant_members})", file=sys.stderr)
     print(f"Output JSON: {args.out} ({args.out.stat().st_size / 1024 / 1024:.2f} MiB)", file=sys.stderr)
 
-    # Sanity check iconic pairs: MJ029194 (円鯖), MJ029195 (月鯖), U+8FBA (辺), U+845B (葛), U+585A (塚), U+795E (神)
+    # Sanity checks including 光 (U+5149), 雲 (U+96F2), 齊 (U+9F4A), 鯖 (U+9BD6), 辺 (U+8FBA)
     mj_by_id = {e["id"]: e for e in mj_entries}
     for check_id in ("MJ029194", "MJ029195", "MJ090001"):
         print(f"  Part I {check_id}: {mj_by_id.get(check_id)}", file=sys.stderr)
     vg_by_cp = {g["head_codepoint"]: g for g in variant_groups}
-    for check_cp in ("U+9BD6", "U+8FBA", "U+845B", "U+585A", "U+795E"):
+    for check_cp in ("U+4E00", "U+5149", "U+96F2", "U+9F4A", "U+9BD6", "U+8FBA", "U+845B", "U+585A", "U+795E"):
         g = vg_by_cp.get(check_cp)
         if g:
             print(
@@ -993,6 +991,20 @@ def main() -> None:
             )
         else:
             print(f"  Part II {check_cp}: MISSING!", file=sys.stderr)
+
+    # Hard regression assertions for substitute map v1.0 PUP alignment & kubun=1 filtering.
+    assert variant_groups[0]["head_codepoint"] == "U+4E00", f"expected U+4E00 first, got {variant_groups[0]['head_codepoint']}"
+    hikari = vg_by_cp["U+5149"]
+    hikari_ids = {m["id"] for m in hikari["members"]}
+    hikari_cps = {m["codepoint"] for m in hikari["members"]}
+    assert len(hikari["members"]) == 7, f"expected 7 members in U+5149, got {len(hikari['members'])}: {hikari['members']}"
+    assert "GJ008772" not in hikari_ids, "GJ008772 must not be in U+5149"
+    assert "U+59EF" not in hikari_cps, "U+59EF (姯, kubun=2) must not be in U+5149"
+    kumo = vg_by_cp["U+96F2"]
+    assert any(m["id"] == "GJ008772" and m["codepoint"] == "U+10EE99" for m in kumo["members"]), "GJ008772 (U+10EE99) must be in U+96F2 (雲)"
+    sei = vg_by_cp["U+9F4A"]
+    assert any(m["id"] == "GJ009137" and m["codepoint"] == "U+10FB9C" for m in sei["members"]), "GJ009137 (U+10FB9C) must be in U+9F4A (齊)"
+    print("All regression assertions PASSED.", file=sys.stderr)
 
 
 if __name__ == "__main__":
