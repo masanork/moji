@@ -94,7 +94,7 @@ exec "$SORANE_TYPESET" \
   "${FONT_ARGS[@]}" \
   --highlight \
   "${AUDIT_FLAGS[@]}" \
-  --title "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装" \
+  --title "日本語文字コード入門 —— 公共情報システムを支える文字基盤の設計と実装" \
   --lang ja \
   -o "$OUT_PDF" \
   "$ROOT_DIR/sorane-mark.toml"

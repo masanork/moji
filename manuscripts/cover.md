@@ -28,10 +28,10 @@
 
   <div class="cover-title-block">
     <h1 class="cover-title">日本語文字コード入門</h1>
-    <p class="cover-subtitle">公共情報システム開発のための<br />歴史・仕様・Unicode実装</p>
+    <p class="cover-subtitle">公共情報システムを支える<br />文字基盤の設計と実装</p>
   </div>
 
-  <p class="cover-topics">JIS X 0208 / 0213 · 行政事務標準文字 (MJ+) · Unicode 18.0 / IVS · 絵文字 · 文選明朝組版</p>
+  <p class="cover-topics">JIS X 0208 / 0213 · 行政事務標準文字 (MJ+) · Unicode 18.0 / IVS / ICU · 絵文字 · 文選明朝</p>
 
   <div class="cover-variant-panel">
     <div class="variant-panel-header">

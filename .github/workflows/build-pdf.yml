@@ -276,7 +276,7 @@ jobs:
 
               nav_txt = zf.read("OEBPS/nav.xhtml").decode("utf-8")
               assert ">part1<" not in nav_txt and ">part2<" not in nav_txt, "Fallback part filenames leaked into nav.xhtml"
-              for expected_title in ["はじめに", "第I部 基礎と歴史", "文字コードの基礎知識", "フォントファイルの仕様・ヒンティング・次世代規格", "文字コードと生成AI・自然言語処理", "奥付"]:
+              for expected_title in ["はじめに", "第I部 基礎と歴史", "文字コードの基礎知識", "フォント仕様・多漢字タイポグラフィ・次世代規格", "文字コードと生成AI・自然言語処理", "奥付"]:
                   assert expected_title in nav_txt, f"Missing TOC entry in nav.xhtml: {expected_title}"
 
               chapter_files = sorted(

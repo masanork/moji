@@ -1,5 +1,5 @@
 {
-  "name": "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装",
+  "name": "日本語文字コード入門 —— 公共情報システムを支える文字基盤の設計と実装",
   "inLanguage": "ja",
   "readingProgression": "ltr",
   "readingOrder": [
@@ -57,7 +57,7 @@
     },
     {
       "url": "manuscripts/font_tech.md",
-      "name": "第10章 フォントファイルの仕様・ヒンティング・次世代規格"
+      "name": "第10章 フォント仕様・多漢字タイポグラフィ・次世代規格"
     },
     {
       "url": "manuscripts/unicode_impl.md",
