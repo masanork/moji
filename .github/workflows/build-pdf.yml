@@ -8,6 +8,7 @@ on:
       - "theme/**"
       - "scripts/**"
       - "sorane-mark.toml"
+      - "epub-manifest.json"
       - ".github/workflows/build-pdf.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "theme/**"
       - "scripts/**"
       - "sorane-mark.toml"
+      - "epub-manifest.json"
       - ".github/workflows/build-pdf.yml"
   release:
     types: [published]
@@ -204,14 +206,119 @@ jobs:
           print(f"All PDF preflight checks passed ({len(photos)} figure photos embedded, 0 black-filled boxes).")
           PY
 
+      - name: Install Java runtime (if missing)
+        run: |
+          if ! command -v java >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends openjdk-21-jre-headless
+          fi
+
+      - name: Cache W3C EPUBCheck
+        id: cache-epubcheck
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/epubcheck-5.4.0
+          key: epubcheck-5.4.0-${{ runner.os }}-v1
+
+      - name: Install W3C EPUBCheck
+        if: steps.cache-epubcheck.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL -o "$tmp/epubcheck.zip" \
+            https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip
+          mkdir -p "$HOME/.local"
+          unzip -q "$tmp/epubcheck.zip" -d "$HOME/.local"
+
+      - name: Build EPUB 3.3 edition
+        env:
+          SORANE_TYPESET: /home/runner/.cache/sorane-typeset-bin/sorane-typeset
+          EPUB_MODIFIED: "2026-12-29T00:00:00Z"
+        run: |
+          chmod +x scripts/build-epub.sh
+          ./scripts/build-epub.sh moji.epub moji.pdf
+
+      - name: Validate EPUB 3.3 with W3C EPUBCheck and preflight checks
+        env:
+          SORANE_TYPESET: /home/runner/.cache/sorane-typeset-bin/sorane-typeset
+          EPUB_MODIFIED: "2026-12-29T00:00:00Z"
+        run: |
+          java -jar "$HOME/.local/epubcheck-5.4.0/epubcheck.jar" moji.epub
+          pdftoppm -jpeg -jpegopt quality=90 -r 240 -f 1 -l 1 moji.pdf "${RUNNER_TEMP}/det-cover"
+          DET_COVER="$(ls "${RUNNER_TEMP}"/det-cover*.jpg | head -n 1)"
+          ./scripts/build-epub.sh "${RUNNER_TEMP}/moji-det.epub" "$DET_COVER"
+          ./scripts/build-epub.sh "${RUNNER_TEMP}/moji-det2.epub" "$DET_COVER"
+          cmp -s "${RUNNER_TEMP}/moji-det.epub" "${RUNNER_TEMP}/moji-det2.epub"
+          python3 - <<'PY'
+          import re, zipfile, xml.etree.ElementTree as ET
+
+          with zipfile.ZipFile("moji.epub", "r") as zf:
+              infos = zf.infolist()
+              assert infos[0].filename == "mimetype", f"First entry must be mimetype, got {infos[0].filename}"
+              assert infos[0].compress_type == zipfile.ZIP_STORED, "mimetype must be uncompressed"
+              assert zf.read("mimetype") == b"application/epub+zip", "Unexpected mimetype payload"
+
+              names = set(zf.namelist())
+              assert "OEBPS/text/cover.xhtml" in names, "Missing cover.xhtml"
+
+              # Validate XML well-formedness on container, OPF, nav, NCX, and all XHTML chapters.
+              xml_targets = [
+                  n for n in names
+                  if n in ("META-INF/container.xml", "OEBPS/package.opf", "OEBPS/nav.xhtml", "OEBPS/toc.ncx")
+                  or (n.startswith("OEBPS/text/") and n.endswith(".xhtml"))
+              ]
+              for name in sorted(xml_targets):
+                  ET.fromstring(zf.read(name))
+
+              opf_txt = zf.read("OEBPS/package.opf").decode("utf-8")
+              assert 'properties="cover-image"' in opf_txt, "Missing cover-image manifest property"
+
+              nav_txt = zf.read("OEBPS/nav.xhtml").decode("utf-8")
+              assert ">part1<" not in nav_txt and ">part2<" not in nav_txt, "Fallback part filenames leaked into nav.xhtml"
+              for expected_title in ["はじめに", "第I部 基礎と歴史", "文字コードの基礎知識", "文字コードと生成AI・自然言語処理", "奥付"]:
+                  assert expected_title in nav_txt, f"Missing TOC entry in nav.xhtml: {expected_title}"
+
+              chapter_files = sorted(
+                  n for n in names
+                  if re.fullmatch(r"OEBPS/text/ch\d+\.xhtml", n)
+              )
+              assert len(chapter_files) == 24, f"Expected 24 content chapters, found {len(chapter_files)}"
+
+              all_xhtml = "\n".join(zf.read(c).decode("utf-8") for c in chapter_files)
+              assert "{width=" not in all_xhtml, "Literal {width=} leaked into EPUB"
+              # Strip HTML tags before checking for unparsed **bold** markdown.
+              plain = re.sub(r"<[^>]+>", "", all_xhtml)
+              leaked_bold = re.findall(r".{0,15}\*\*.{0,15}", plain)
+              assert not leaked_bold, f"Unparsed **bold** leaked into EPUB: {leaked_bold[:10]}"
+
+              required = [
+                  ("IVS 葛+E0102", "葛\U000E0102"),
+                  ("IVS 辻+E0102", "辻\U000E0102"),
+                  ("Compat 塚 U+FA10", "\uFA10"),
+                  ("Compat 神 U+FA19", "\uFA19"),
+                  ("SIP 𠮷 U+20BB7", "𠮷"),
+                  ("SIP 𠮟 U+20B9F", "𠮟"),
+                  ("TIP 𰻝 U+30EDD", "𰻝"),
+                  ("Hentaigana U+1B001", "\U0001B001"),
+                  ("Hentaigana U+1B11E", "\U0001B11E"),
+              ]
+              for label, needle in required:
+                  assert needle in all_xhtml, f"Missing expected Unicode sequence in EPUB XHTML: {label}"
+
+              print(f"All EPUB preflight checks passed ({len(chapter_files)} chapters, deterministic rebuild OK).")
+          PY
+
       - name: Write job summary
         run: |
           PAGES="$(awk -F: '/^Pages:/ {gsub(/ /, "", $2); print $2}' pdfinfo.txt)"
           SIZE="$(ls -lh moji.pdf | awk '{print $5}')"
+          EPUB_SIZE="$(ls -lh moji.epub | awk '{print $5}')"
           {
-            echo "## Book PDF Build Summary"
+            echo "## Book Build Summary (PDF + EPUB 3.3)"
             echo ""
-            echo "- **Output**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, A5 Tagged PDF)"
+            echo "- **PDF**: \`moji.pdf\` (${PAGES} pages, ${SIZE}, A5 Tagged PDF)"
+            echo "- **EPUB**: \`moji.epub\` (${EPUB_SIZE}, EPUB 3.3, W3C EPUBCheck 5.4.0 passed)"
             echo "- **Engine**: \`${{ steps.typeset.outputs.repo }}@${{ steps.typeset.outputs.ref }}\` (\`${{ steps.typeset.outputs.sha }}\`)"
             echo "- **Fonts**: \`sorane-dev/moji@${{ steps.bunsen.outputs.tag }}\` (BunsenMincho-VF.otc) + Noto Sans CJK JP"
             echo "- **Glyph Audit**: 0 missing (\`.notdef\`) glyphs"
@@ -224,41 +331,43 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload moji.pdf artifact
+      - name: Upload moji.pdf and moji.epub artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: moji-pdf
-          path: moji.pdf
+          name: moji-dist
+          path: |
+            moji.pdf
+            moji.epub
           retention-days: 30
 
   publish-release:
-    name: Attach moji.pdf to GitHub Release
+    name: Attach moji.pdf and moji.epub to GitHub Release
     needs: build-pdf
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download built moji.pdf artifact
+      - name: Download built book artifacts
         uses: actions/download-artifact@v4
         with:
-          name: moji-pdf
+          name: moji-dist
           path: dist
 
       - name: Generate SHA256SUMS.txt
         working-directory: dist
-        run: sha256sum moji.pdf > SHA256SUMS.txt
+        run: sha256sum moji.pdf moji.epub > SHA256SUMS.txt
 
-      - name: Upload moji.pdf and SHA256SUMS.txt to GitHub Release
+      - name: Upload moji.pdf, moji.epub, and SHA256SUMS.txt to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
         working-directory: dist
         run: |
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" moji.pdf SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+            gh release upload "$TAG" moji.pdf moji.epub SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
           else
-            gh release create "$TAG" moji.pdf SHA256SUMS.txt \
+            gh release create "$TAG" moji.pdf moji.epub SHA256SUMS.txt \
               --repo "${{ github.repository }}" \
               --target "${{ github.sha }}" \
               --title "日本語文字コード入門 ${TAG}" \

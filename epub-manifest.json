@@ -1,0 +1,108 @@
+{
+  "name": "日本語文字コード入門 —— 公共情報システム開発のための歴史・仕様・Unicode実装",
+  "inLanguage": "ja",
+  "readingProgression": "ltr",
+  "readingOrder": [
+    {
+      "url": "manuscripts/intro.md",
+      "name": "はじめに"
+    },
+    {
+      "url": "manuscripts/part1.md",
+      "name": "第I部 基礎と歴史"
+    },
+    {
+      "url": "manuscripts/basic.md",
+      "name": "第1章 文字コードの基礎知識"
+    },
+    {
+      "url": "manuscripts/char_origin.md",
+      "name": "第2章 文字の成り立ち"
+    },
+    {
+      "url": "manuscripts/char_history.md",
+      "name": "第3章 日本の国語施策と文字集合の歴史"
+    },
+    {
+      "url": "manuscripts/code_history.md",
+      "name": "第4章 文字コードの歴史"
+    },
+    {
+      "url": "manuscripts/part2.md",
+      "name": "第II部 Unicodeと現代の文字集合"
+    },
+    {
+      "url": "manuscripts/code_modern.md",
+      "name": "第5章 現代の日本の文字集合と行政事務標準文字"
+    },
+    {
+      "url": "manuscripts/unicode_history.md",
+      "name": "第6章 Unicodeの歴史とガバナンス"
+    },
+    {
+      "url": "manuscripts/unicode_tech.md",
+      "name": "第7章 Unicodeの技術仕様（符号化・正規化・文字プロパティ）"
+    },
+    {
+      "url": "manuscripts/unicode_variants_emoji.md",
+      "name": "第8章 異体字定義・漢字構造・多漢字タイポグラフィ・絵文字"
+    },
+    {
+      "url": "manuscripts/asia_kanji.md",
+      "name": "第9章 東アジアの漢字文字コード事情"
+    },
+    {
+      "url": "manuscripts/part3.md",
+      "name": "第III部 実装・運用・セキュリティ"
+    },
+    {
+      "url": "manuscripts/unicode_impl.md",
+      "name": "第10章 OS・フォント・DB・Webにおける文字コードの実装"
+    },
+    {
+      "url": "manuscripts/unicode_practice.md",
+      "name": "第11章 Unicodeによるシステム開発の実践"
+    },
+    {
+      "url": "manuscripts/code_ops.md",
+      "name": "第12章 文字とアイデンティティ管理"
+    },
+    {
+      "url": "manuscripts/unification.md",
+      "name": "第13章 行政事務標準文字の包摂基準と同定実務"
+    },
+    {
+      "url": "manuscripts/code_incident.md",
+      "name": "第14章 文字コードに起因する事故とセキュリティ"
+    },
+    {
+      "url": "manuscripts/code_ai.md",
+      "name": "第15章 文字コードと生成AI・自然言語処理"
+    },
+    {
+      "url": "manuscripts/part4.md",
+      "name": "第IV部 付録・終章・後付"
+    },
+    {
+      "url": "manuscripts/appendix.md",
+      "name": "付録 実務検証テストベクタと主要規格リファレンス"
+    },
+    {
+      "url": "manuscripts/backstage.md",
+      "name": "本書の制作過程"
+    },
+    {
+      "url": "manuscripts/end.md",
+      "name": "おわりに"
+    },
+    {
+      "url": "manuscripts/colophon.md",
+      "name": "奥付"
+    }
+  ],
+  "resources": [
+    {
+      "url": "theme/epub.css"
+    }
+  ]
+}
