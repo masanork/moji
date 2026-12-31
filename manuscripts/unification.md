@@ -1,4 +1,4 @@
-<p class="chapter-kicker">CHAPTER 13 · 第13章</p>
+<p class="chapter-kicker">CHAPTER 14 · 第14章</p>
 
 # 行政事務標準文字の包摂基準と同定実務
 

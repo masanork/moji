@@ -31,6 +31,7 @@ entries = [
   "manuscripts/unicode_variants_emoji.md",
   "manuscripts/asia_kanji.md",
   "manuscripts/part3.md",
+  "manuscripts/font_tech.md",
   "manuscripts/unicode_impl.md",
   "manuscripts/unicode_practice.md",
   "manuscripts/code_ops.md",
