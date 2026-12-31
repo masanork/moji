@@ -8,6 +8,8 @@
 
 - 最新版 PDF 直接リンク: <https://github.com/masanork/moji/releases/latest/download/moji.pdf>
 - 最新版 EPUB 3.3 直接リンク: <https://github.com/masanork/moji/releases/latest/download/moji.epub>
+- 別冊『行政事務標準文字 総覧・異体字グループ標本帳』（A4・全2,011頁・MJ/GJ 全件＋異体字・縮退グループ・PDF 内部リンク付き）: <https://github.com/masanork/moji/releases/latest/download/moji-repertoire.pdf>
+  - ※別冊は `mji.00602` / `MJIH00201` / `MJSU 1.2.0`（IPA / 文字情報技術促進協議会）を利用しているため、本編とは分離し **CC BY-SA 2.1 JP** で配布しています。
 - チェックサム: <https://github.com/masanork/moji/releases/latest/download/SHA256SUMS.txt>
 
 ## 組版環境
@@ -17,6 +19,7 @@
 - PDF 用マニフェスト / スタイルシート: `sorane-mark.toml`, `theme/print.css`
 - EPUB 用マニフェスト / スタイルシート: `epub-manifest.json`, `theme/epub.css`
 - ビルドスクリプト: `scripts/build-pdf.sh`, `scripts/build-epub.sh`
+- 別冊（行政事務標準文字 総覧・異体字グループ標本帳）カタログ生成スクリプト: `scripts/build-repertoire-catalog.py`（`sorane-typeset --from catalog` 入力 JSON を生成）
 - 自動ビルド・検証・リリース CI: `.github/workflows/build-pdf.yml`
 
 ### ローカルでの PDF / EPUB ビルド手順

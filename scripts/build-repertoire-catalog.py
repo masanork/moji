@@ -484,10 +484,14 @@ def main() -> None:
         lst.sort()
 
     # Map canonical JIS X 0213 base_cp -> (tier, short_badge, x0213_cell)
+    # Exclude subsumption category != 0 (e.g. X0213包摂区分=2 reference rows like U+384C).
     cp_jis_info: Dict[int, Tuple[int, str, str]] = {}
     for mj_id, rec in mji_meta.items():
         x = rec.get("x0213", "")
         if not x:
+            continue
+        sub = rec.get("x0213_sub", "").strip()
+        if sub not in ("", "0"):
             continue
         tier, badge = parse_x0213_tier(x)
         if tier >= 5:
@@ -946,7 +950,7 @@ def main() -> None:
             },
             {
                 "kind": "grid",
-                "title": "第1部（2）GJ文字図形 総覧（GJ000001〜GJ009419）",
+                "title": "第1部（2）GJ文字図形 総覧（GJ000001〜GJ009420）",
                 "subtitle": "追加文字（暫定私用面 U+100000〜U+10FFFD）を文字図形番号順に収録。GJ 2.0 追加分および代替区分を表示。",
                 "thumb_label": "GJ",
                 "entries": gj_entries,
