@@ -34,6 +34,7 @@ DEFAULT_MJI_XLSX = Path("/Users/masanork/repo/gjs/data/sources/MJ/mji.00602.xlsx
 DEFAULT_MJIH_CSV = Path("/Users/masanork/repo/gjs/data/sources/MJIH00201.csv")
 DEFAULT_MJSU_JSON = Path("/Users/masanork/repo/gjs/data/sources/mojikiban/MJSU.1.2.0.json")
 DEFAULT_FALLBACK_CSV = Path("/Users/masanork/repo/tayori/vendor/soroe/vendor/jisx0213_fallback.csv")
+DEFAULT_CLUSTERS_CSV = Path("/Users/masanork/repo/gjs/data/output/clusters_direct.csv")
 DEFAULT_UNICODE_DATA = Path("/Users/masanork/repo/gjs/data/sources/unicode/UnicodeData.txt")
 DEFAULT_OVERRIDES = Path("/Users/masanork/repo/moji/data/jisx0213-default-overrides.json")
 
@@ -334,6 +335,33 @@ def load_compat_decomp(path: Path) -> Dict[int, int]:
     return out
 
 
+def load_clusters_direct(
+    path: Path,
+    mj_c12: Dict[int, int],
+    gid_to_mj: Dict[int, str],
+) -> Dict[int, int]:
+    """Load GJS direct variant clusters restricted to real MJ glyphs in BunsenMincho.
+
+    Returns member_cp -> representative_cp (only when both exist in mj_c12 & gid_to_mj).
+    """
+    out: Dict[int, int] = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            m_raw = (row.get("member_codepoint") or "").strip()
+            r_raw = (row.get("representative_codepoint") or "").strip()
+            if not m_raw or not r_raw:
+                continue
+            m_cp = int(m_raw, 16)
+            r_cp = int(r_raw, 16)
+            if m_cp == r_cp:
+                continue
+            m_gid = mj_c12.get(m_cp, 0)
+            r_gid = mj_c12.get(r_cp, 0)
+            if m_gid and r_gid and m_gid in gid_to_mj and r_gid in gid_to_mj:
+                out[m_cp] = r_cp
+    return out
+
+
 def load_overrides(path: Path) -> Tuple[Set[str], Set[str], Set[Tuple[int, int]]]:
     """Return (jis04_default_mj_ids, jp90_mj_ids, jp90_ivs_seqs)."""
     obj = json.loads(path.read_text(encoding="utf-8"))
@@ -422,6 +450,7 @@ def main() -> None:
     parser.add_argument("--mjih-csv", type=Path, default=DEFAULT_MJIH_CSV)
     parser.add_argument("--mjsu-json", type=Path, default=DEFAULT_MJSU_JSON)
     parser.add_argument("--fallback-csv", type=Path, default=DEFAULT_FALLBACK_CSV)
+    parser.add_argument("--clusters-csv", type=Path, default=DEFAULT_CLUSTERS_CSV)
     parser.add_argument("--unicode-data", type=Path, default=DEFAULT_UNICODE_DATA)
     parser.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
     parser.add_argument("-o", "--out", type=Path, required=True)
@@ -519,9 +548,11 @@ def main() -> None:
             continue
         mj_resolved[mj_id] = (chosen[0], chosen[1], gid)
 
-    # Build direct base_cp -> representative cp mapping (compat + MJSU + substitute_mj)
-    # Only map when source is NOT itself a JIS X 0213 character (unless it's a compat ideograph
-    # or explicitly mapped by MJSU/sub_mj to a different JIS X 0213 UCS).
+    # Build direct base_cp -> representative cp mapping (compat + MJSU + substitute_mj kubun=1)
+    # Only map when source is NOT itself a JIS X 0213 character (unless it's a compat ideograph).
+    cluster_map = load_clusters_direct(args.clusters_csv, mj_c12, gid_to_mj)
+    print(f"  clusters_direct (MJ-verified): {len(cluster_map)} edges", file=sys.stderr)
+
     shrink_target: Dict[int, int] = {}
     for src_cp, dst_cp in compat_decomp.items():
         if src_cp != dst_cp:
@@ -532,7 +563,6 @@ def main() -> None:
             continue
         base_cp, vs, _gid = res
         if vs is None and base_cp != dst_cp and base_cp not in shrink_target:
-            # Prefer not redirecting a J1-J4 base away from itself unless it is compat.
             if cp_jis_info.get(base_cp, (5, "", ""))[0] >= 4 or is_compat_cp(base_cp):
                 shrink_target[base_cp] = dst_cp
     for src_cp, (dst_cp, kubun) in sub_mj_single.items():
@@ -543,7 +573,7 @@ def main() -> None:
                 shrink_target[src_cp] = dst_cp
 
     def resolve_rep(cp: int) -> int:
-        # Follow at most 1 hop to avoid cycles while converging compat -> unified -> JIS.
+        # Follow at most 2 hops for official JIS X 0213 shrinkage target (compat -> unified -> JIS).
         cur = cp
         for _ in range(2):
             nxt = shrink_target.get(cur)
@@ -551,6 +581,18 @@ def main() -> None:
                 break
             if nxt not in mj_c12 and nxt not in cp_jis_info:
                 break
+            cur = nxt
+        return cur
+
+    def cluster_rep(cp: int) -> int:
+        # Merge JIS X 0213 representatives via GJS direct variant clusters (辺/邊/邉, 斎/齋/齊/斉, etc.).
+        cur = resolve_rep(cp)
+        seen: Set[int] = {cur}
+        for _ in range(2):
+            nxt = cluster_map.get(cur)
+            if nxt is None or nxt in seen:
+                break
+            seen.add(nxt)
             cur = nxt
         return cur
 
@@ -575,28 +617,34 @@ def main() -> None:
             gj_entries_raw.append((int(gj_id[2:]), gj_id, cp))
     gj_entries_raw.sort(key=lambda x: x[0])
 
-    # Build Part II Variant & Shrinkage Groups
-    # rep_cp -> { "other_bases": set[int], "gj": list[(gj_id, cp, cat)], "ivs_override": list }
+    # Build Part II Variant & Shrinkage Groups merged under cluster_rep
     group_other_bases: Dict[int, Set[int]] = defaultdict(set)
     group_gj: Dict[int, List[Tuple[str, int, int]]] = defaultdict(list)
     active_reps: Set[int] = set()
 
-    # (a) Every base with >= 2 Moji_Joho IVS forms a group (or merges into its shrink representative).
+    # (a) Every base with >= 2 Moji_Joho IVS forms a group (or merges into its cluster representative).
     for base_cp, ivs_list in base_to_ivs_list.items():
-        rep = resolve_rep(base_cp)
+        rep = cluster_rep(base_cp)
         if rep != base_cp:
             group_other_bases[rep].add(base_cp)
             active_reps.add(rep)
         elif len(ivs_list) >= 2:
             active_reps.add(rep)
 
-    # (b) Every shrunk/compat single base joins its representative.
+    # (b) Every shrunk/compat single base joins its cluster representative.
     for src_cp in list(shrink_target.keys()):
         if src_cp not in mj_c12:
             continue
-        rep = resolve_rep(src_cp)
+        rep = cluster_rep(src_cp)
         if rep != src_cp:
             group_other_bases[rep].add(src_cp)
+            active_reps.add(rep)
+
+    # (b2) Every direct-cluster member joins its representative (髙→高, 﨑→崎, 邊/邉→辺, 齊/齋/斉→斎, etc.).
+    for m_cp, r_cp in cluster_map.items():
+        rep = cluster_rep(r_cp)
+        if m_cp != rep:
+            group_other_bases[rep].add(m_cp)
             active_reps.add(rep)
 
     # (c) MJSU / official fallback kubun=1 entries whose resolved (base, vs) points to a different representative.
@@ -608,22 +656,22 @@ def main() -> None:
             dst_cp = sub_mj_ivs[(base_cp, vs)][0]
         if dst_cp is None:
             continue
-        rep = resolve_rep(dst_cp)
+        rep = cluster_rep(dst_cp)
         if base_cp != rep:
             group_other_bases[rep].add(base_cp)
             active_reps.add(rep)
 
-    # (d) Every GJ kubun=1 (variant) character matched by PUP code point joins its target group.
+    # (d) Every GJ kubun=1 (variant) character matched by PUP code point joins its cluster target group.
     for _, gj_id, gj_cp in gj_entries_raw:
         sub = sub_gj_cp.get(gj_cp)
         if not sub or sub[1] != 1:
             continue
-        rep = resolve_rep(sub[0])
+        rep = cluster_rep(sub[0])
         if rep in mj_c12:
             group_gj[rep].append((gj_id, gj_cp, sub[1]))
             active_reps.add(rep)
 
-    # Materialize Part II groups ordered by (jis_tier, rep_cp)
+    # Materialize Part II groups, then sort by (-member_count, jis_tier, rep_cp)
     def make_member(
         mid: str,
         glyph: str,
@@ -634,20 +682,14 @@ def main() -> None:
         return {"id": mid, "glyph": glyph, "codepoint": cp_label, "tag": tag, "tone": tone}
 
     group_keys_in_part2: Set[str] = set()
-    variant_groups: List[dict] = []
-    seen_tier_markers: Set[int] = set()
+    variant_groups_meta: List[Tuple[Tuple[int, int, int], dict]] = []
 
-    sorted_reps = sorted(
-        active_reps,
-        key=lambda cp: (cp_jis_info.get(cp, (5, "", ""))[0], cp),
-    )
-
-    for rep_cp in sorted_reps:
+    for rep_cp in active_reps:
         if rep_cp not in mj_c12 and rep_cp not in base_to_ivs_list:
             continue
         members: List[dict] = []
         seen_keys: Set[Tuple[str, str]] = set()
-        counts = {"ivs": 0, "shrink": 0, "compat": 0, "gj": 0}
+        counts = {"ivs": 0, "variant": 0, "shrink": 0, "compat": 0, "gj": 0}
 
         def add_member(mid: str, glyph: str, cp_label: str, tag: str, tone: str, kind: Optional[str]) -> None:
             k = (mid, glyph)
@@ -667,7 +709,6 @@ def main() -> None:
 
         # 2. All Moji_Joho IVS directly on representative base
         for vs, ivs_mj, ivs_gid in base_to_ivs_list.get(rep_cp, []):
-            # Guard: verify Format 14 actually resolves
             if mj_f14.get((rep_cp, vs)) != ivs_gid:
                 continue
             if ivs_gid == rep_gid:
@@ -678,13 +719,15 @@ def main() -> None:
                 tag = "IVS"
             add_member(ivs_mj, chr(rep_cp) + chr(vs), fmt_seq(rep_cp, vs), tag, "ivs", "ivs")
 
-        # 3. Separate unified/compat ideographs (+ their Moji_Joho IVS)
+        # 3. Separate unified/variant/compat ideographs (+ their Moji_Joho IVS)
         for other_cp in sorted(group_other_bases.get(rep_cp, set())):
             other_gid = mj_c12.get(other_cp, 0)
             if other_gid:
                 other_mj = gid_to_mj.get(other_gid, "")
                 if is_compat_cp(other_cp):
                     add_member(other_mj, chr(other_cp), fmt_cp(other_cp), "互換", "compat", "compat")
+                elif cp_jis_info.get(other_cp, (5, "", ""))[0] <= 3:
+                    add_member(other_mj, chr(other_cp), fmt_cp(other_cp), "異体", "default", "variant")
                 else:
                     add_member(other_mj, chr(other_cp), fmt_cp(other_cp), "縮退", "default", "shrink")
             for vs, ivs_mj, ivs_gid in base_to_ivs_list.get(other_cp, []):
@@ -700,13 +743,15 @@ def main() -> None:
         if len(members) < 2:
             continue
 
-        tier, tier_badge, _ = cp_jis_info.get(rep_cp, (5, "", ""))
+        tier, _tier_badge, _ = cp_jis_info.get(rep_cp, (5, "", ""))
         head_cp_str = fmt_cp(rep_cp)
         group_keys_in_part2.add(head_cp_str)
 
         note_parts = []
         if counts["ivs"]:
             note_parts.append(f"IVS {counts['ivs']}")
+        if counts["variant"]:
+            note_parts.append(f"異体 {counts['variant']}")
         if counts["shrink"]:
             note_parts.append(f"縮退 {counts['shrink']}")
         if counts["compat"]:
@@ -714,7 +759,6 @@ def main() -> None:
         if counts["gj"]:
             note_parts.append(f"GJ {counts['gj']}")
 
-        # Choose head_glyph: prefer representative base if mapped, else first member
         head_glyph = chr(rep_cp) if rep_gid else members[0]["glyph"]
         grp = {
             "head_glyph": head_glyph,
@@ -723,9 +767,26 @@ def main() -> None:
             "note": "・".join(note_parts),
             "members": members,
         }
-        if tier not in seen_tier_markers:
-            seen_tier_markers.add(tier)
-            grp["outline_marker"] = TIER_LABELS.get(tier, "その他UCS代表")
+        variant_groups_meta.append(((-len(members), tier, rep_cp), grp))
+
+    variant_groups_meta.sort(key=lambda pair: pair[0])
+    variant_groups: List[dict] = []
+    seen_size_bands: Set[str] = set()
+    for _, grp in variant_groups_meta:
+        n = len(grp["members"])
+        if n >= 20:
+            band = "20字以上"
+        elif n >= 10:
+            band = "10〜19字"
+        elif n >= 6:
+            band = "6〜9字"
+        elif n >= 4:
+            band = "4〜5字（2段組）"
+        else:
+            band = "2〜3字（3段組）"
+        if band not in seen_size_bands:
+            seen_size_bands.add(band)
+            grp["outline_marker"] = band
         variant_groups.append(grp)
 
     # Build Part I (1): MJ ordered by MJ figure ID
@@ -780,12 +841,11 @@ def main() -> None:
             else:
                 badge = "JIS外"
 
-        # Sub-line and optional Part II group link
+        # Sub-line (official JIS X 0213 target) and Part II group link (merged cluster rep)
         sub_line = ""
         group_key: Optional[str] = None
-        rep_cp = resolve_rep(base_cp)
+        rep_cp = cluster_rep(base_cp)
         rep_key = fmt_cp(rep_cp)
-        base_key = fmt_cp(base_cp)
 
         if mj_id in mjih_map:
             reading, parent = mjih_map[mj_id]
@@ -799,7 +859,6 @@ def main() -> None:
             if rep_key in group_keys_in_part2:
                 group_key = rep_key
         else:
-            # Check variant shrinkage target (MJSU / compat / kubun=1) vs kubun=2 approximation
             dst_cp: Optional[int] = None
             approx_cp: Optional[int] = None
             if mj_id in mjsu_map:
@@ -816,10 +875,10 @@ def main() -> None:
                 approx_cp = sub_mj_single[base_cp][0]
 
             if dst_cp is not None:
-                dst_rep = resolve_rep(dst_cp)
-                dst_key = fmt_cp(dst_rep)
-                if dst_rep != base_cp and dst_rep in mj_c12:
-                    sub_line = f"→ {chr(dst_rep)}"
+                dst_jis = resolve_rep(dst_cp)
+                dst_key = fmt_cp(cluster_rep(dst_cp))
+                if dst_jis != base_cp and dst_jis in mj_c12:
+                    sub_line = f"→ {chr(dst_jis)}"
                     if dst_key in group_keys_in_part2:
                         group_key = dst_key
                 elif vs is not None and dst_key in group_keys_in_part2:
@@ -830,12 +889,12 @@ def main() -> None:
                     sub_line = f"≈ {chr(approx_cp)} (近似)"
                 else:
                     sub_line = f"≈ {fmt_cp(approx_cp)} (近似)"
-            elif vs is not None and base_key in group_keys_in_part2:
+            elif vs is not None and rep_key in group_keys_in_part2:
                 sub_line = f"→ {chr(base_cp)} IVS"
-                group_key = base_key
-            elif base_key in group_keys_in_part2:
+                group_key = rep_key
+            elif rep_key in group_keys_in_part2:
                 sub_line = "異体字あり"
-                group_key = base_key
+                group_key = rep_key
 
         entry = {
             "id": mj_id,
@@ -873,10 +932,10 @@ def main() -> None:
         if sub is not None:
             dst_cp, kubun = sub
             if kubun == 1:
-                dst_rep = resolve_rep(dst_cp)
-                dst_key = fmt_cp(dst_rep)
-                if dst_rep in mj_c12:
-                    sub_line = f"→ {chr(dst_rep)} (異体)"
+                dst_jis = resolve_rep(dst_cp)
+                dst_key = fmt_cp(cluster_rep(dst_cp))
+                if dst_jis in mj_c12:
+                    sub_line = f"→ {chr(dst_jis)} (異体)"
                     if dst_key in group_keys_in_part2:
                         group_key = dst_key
                 else:
@@ -915,7 +974,9 @@ def main() -> None:
         "（いずれも IPA / 文字情報技術促進協議会、CC BY-SA 2.1 JP）を利用しており、本別冊全体も CC BY-SA 2.1 JP で配布します"
         "（本編『日本語文字コード入門』とはライセンス境界を分離しています）。\n"
         f"追加文字 GJ 2.0（収録 {len(gj_entries):,} 字）および JIS X 0213 への代替マップ 1.0版（PUP符号位置照合・第2部は区分1：異体字変換のみ収録、"
-        "区分2：非異体字近似代替は第1部カードに ≈ 参考表示）はデジタル庁公開資料に基づきます。"
+        "区分2：非異体字近似代替は第1部カードに ≈ 参考表示）はデジタル庁公開資料に基づきます。\n"
+        "第2部の異体字クラスタ統合（辺/邊/邉・斎/齋/齊/斉・高/髙・崎/﨑 等）には GJS 異体字クラスタ direct 版"
+        "（Mozc BSD-3-Clause / OpenCC Apache-2.0 / 国書DB MIT / Unihan 等）を利用しています。"
         "標本グリフには 文選明朝（BunsenMincho-VF v0.24.0 / IPA Font License v1.0・SIL OFL 1.1）を使用し、"
         "UnicodeData.txt / IVD 2026-08-03（Unicode-3.0）と照合して JIS X 0213:2004 既定字形で組版しています。"
     )
@@ -955,10 +1016,11 @@ def main() -> None:
             },
             {
                 "kind": "variant-groups",
-                "title": "第2部 異体字・縮退グループ総覧（IVS・縮退・互換漢字・GJ異体）",
-                "subtitle": "全 Moji_Joho IVS・MJSU・代替マップ 1.0版 区分1（異体字変換）・CJK互換漢字を統合。区分2（近似代替）は除外。",
+                "title": "第2部 異体字・縮退グループ総覧（異体字数順・クラスタ統合）",
+                "subtitle": "GJS直接クラスタ・IVS・MJSU・代替マップ1.0区分1・互換漢字を統合。異体字数降順（4〜5字:2段組／2〜3字:3段組）。",
                 "thumb_label": "異体",
                 "chips_per_row": 8,
+                "compact_columns": True,
                 "groups": variant_groups,
             },
         ],
@@ -980,8 +1042,12 @@ def main() -> None:
     mj_by_id = {e["id"]: e for e in mj_entries}
     for check_id in ("MJ029194", "MJ029195", "MJ090001"):
         print(f"  Part I {check_id}: {mj_by_id.get(check_id)}", file=sys.stderr)
+    print("Top 10 Part II groups:", file=sys.stderr)
+    for i, g in enumerate(variant_groups[:10], 1):
+        print(f"  {i:2d}. {g['head_glyph']} {g['head_codepoint']} ({g['head_label']}) {len(g['members'])}字 | {g['note']}", file=sys.stderr)
+
     vg_by_cp = {g["head_codepoint"]: g for g in variant_groups}
-    for check_cp in ("U+4E00", "U+5149", "U+96F2", "U+9F4A", "U+9BD6", "U+8FBA", "U+845B", "U+585A", "U+795E"):
+    for check_cp in ("U+8FBA", "U+658E", "U+9AD8", "U+5D0E", "U+5149", "U+96F2", "U+9BD6", "U+845B", "U+585A", "U+795E"):
         g = vg_by_cp.get(check_cp)
         if g:
             print(
@@ -992,18 +1058,25 @@ def main() -> None:
         else:
             print(f"  Part II {check_cp}: MISSING!", file=sys.stderr)
 
-    # Hard regression assertions for substitute map v1.0 PUP alignment & kubun=1 filtering.
-    assert variant_groups[0]["head_codepoint"] == "U+4E00", f"expected U+4E00 first, got {variant_groups[0]['head_codepoint']}"
+    # Hard regression assertions: descending sort, cluster merges, official v1.0 PUP alignment, kubun=1 purity.
+    sizes = [len(g["members"]) for g in variant_groups]
+    assert sizes == sorted(sizes, reverse=True), "Part II groups must be sorted in non-increasing member count"
+    top2 = {variant_groups[0]["head_codepoint"], variant_groups[1]["head_codepoint"]}
+    assert top2 == {"U+8FBA", "U+658E"}, f"expected top 2 to be U+8FBA & U+658E, got {top2}"
+    nabe_cps = {m["codepoint"] for m in vg_by_cp["U+8FBA"]["members"]}
+    assert {"U+908A", "U+9089"}.issubset(nabe_cps) and len(vg_by_cp["U+8FBA"]["members"]) > 60
+    saito_cps = {m["codepoint"] for m in vg_by_cp["U+658E"]["members"]}
+    assert {"U+6589", "U+9F4A", "U+9F4B"}.issubset(saito_cps) and len(vg_by_cp["U+658E"]["members"]) > 60
+    assert any(m["codepoint"] == "U+9AD9" for m in vg_by_cp["U+9AD8"]["members"]), "髙 must be inside 高"
+    assert any(m["codepoint"] == "U+FA11" for m in vg_by_cp["U+5D0E"]["members"]), "﨑 must be inside 崎"
     hikari = vg_by_cp["U+5149"]
     hikari_ids = {m["id"] for m in hikari["members"]}
     hikari_cps = {m["codepoint"] for m in hikari["members"]}
-    assert len(hikari["members"]) == 7, f"expected 7 members in U+5149, got {len(hikari['members'])}: {hikari['members']}"
     assert "GJ008772" not in hikari_ids, "GJ008772 must not be in U+5149"
     assert "U+59EF" not in hikari_cps, "U+59EF (姯, kubun=2) must not be in U+5149"
     kumo = vg_by_cp["U+96F2"]
     assert any(m["id"] == "GJ008772" and m["codepoint"] == "U+10EE99" for m in kumo["members"]), "GJ008772 (U+10EE99) must be in U+96F2 (雲)"
-    sei = vg_by_cp["U+9F4A"]
-    assert any(m["id"] == "GJ009137" and m["codepoint"] == "U+10FB9C" for m in sei["members"]), "GJ009137 (U+10FB9C) must be in U+9F4A (齊)"
+    assert any(m["id"] == "GJ009137" and m["codepoint"] == "U+10FB9C" for m in vg_by_cp["U+658E"]["members"]), "GJ009137 (U+10FB9C) must be inside 斎 (via 齊)"
     print("All regression assertions PASSED.", file=sys.stderr)
 
 

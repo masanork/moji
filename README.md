@@ -8,8 +8,8 @@
 
 - 最新版 PDF 直接リンク: <https://github.com/masanork/moji/releases/latest/download/moji.pdf>
 - 最新版 EPUB 3.3 直接リンク: <https://github.com/masanork/moji/releases/latest/download/moji.epub>
-- 別冊『行政事務標準文字 総覧・異体字グループ標本帳』（A4・全1,879頁・MJ/GJ 全件＋異体字・縮退グループ［代替マップ1.0版・区分1のみ収録］・PDF 内部リンク付き）: <https://github.com/masanork/moji/releases/latest/download/moji-repertoire.pdf>
-  - ※別冊は `mji.00602` / `MJIH00201` / `MJSU 1.2.0`（IPA / 文字情報技術促進協議会）を利用しているため、本編とは分離し **CC BY-SA 2.1 JP** で配布しています。
+- 別冊『行政事務標準文字 総覧・異体字グループ標本帳』（A4・全1,349頁・MJ/GJ 全件＋異体字数降順クラスタ統合グループ［4〜5字:2段組／2〜3字:3段組］・PDF 内部リンク付き）: <https://github.com/masanork/moji/releases/latest/download/moji-repertoire.pdf>
+  - ※別冊は `mji.00602` / `MJIH00201` / `MJSU 1.2.0`（IPA / 文字情報技術促進協議会）および GJS 異体字クラスタ（`clusters_direct.csv`）を利用しているため、本編とは分離し **CC BY-SA 2.1 JP** で配布しています。
 - チェックサム: <https://github.com/masanork/moji/releases/latest/download/SHA256SUMS.txt>
 
 ## 組版環境
