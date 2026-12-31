@@ -56,28 +56,32 @@
       "name": "第III部 実装・運用・セキュリティ"
     },
     {
+      "url": "manuscripts/font_tech.md",
+      "name": "第10章 フォントファイルの仕様・ヒンティング・次世代規格"
+    },
+    {
       "url": "manuscripts/unicode_impl.md",
-      "name": "第10章 OS・フォント・DB・Webにおける文字コードの実装"
+      "name": "第11章 OS・DB・Web・PDFにおける文字コードの実装"
     },
     {
       "url": "manuscripts/unicode_practice.md",
-      "name": "第11章 Unicodeによるシステム開発の実践"
+      "name": "第12章 Unicodeによるシステム開発の実践"
     },
     {
       "url": "manuscripts/code_ops.md",
-      "name": "第12章 文字とアイデンティティ管理"
+      "name": "第13章 文字とアイデンティティ管理"
     },
     {
       "url": "manuscripts/unification.md",
-      "name": "第13章 行政事務標準文字の包摂基準と同定実務"
+      "name": "第14章 行政事務標準文字の包摂基準と同定実務"
     },
     {
       "url": "manuscripts/code_incident.md",
-      "name": "第14章 文字コードに起因する事故とセキュリティ"
+      "name": "第15章 文字コードに起因する事故とセキュリティ"
     },
     {
       "url": "manuscripts/code_ai.md",
-      "name": "第15章 文字コードと生成AI・自然言語処理"
+      "name": "第16章 文字コードと生成AI・自然言語処理"
     },
     {
       "url": "manuscripts/part4.md",
