@@ -34,12 +34,12 @@
 
 ```mermaid
 flowchart LR
-  BM["ラスタ / ビットマップ<br/>(BDF / PCF / 漢字ROM)"] --> TT["TrueType (.ttf/.ttc)<br/>2次ベジェ + SFNT"]
-  T1["PostScript Type 1<br/>3次ベジェ (256字制限)"] --> CID["OCF / CIDフォント<br/>(CMap + Adobe-Japan1)"]
-  TT --> OT["OpenType / OFF<br/>ISO/IEC 14496-22"]
+  BM["ラスタ<br/>BDF / 漢字ROM"] --> TT["TrueType<br/>.ttf / .ttc<br/>2次ベジェ"]
+  T1["Type 1<br/>3次ベジェ<br/>256字制限"] --> CID["OCF / CID<br/>CMap +<br/>Adobe-Japan1"]
+  TT --> OT["OpenType<br/>ISO 14496-22<br/>SFNT統合"]
   CID --> OT
-  OT --> W2["WOFF2<br/>(Brotli + 前処理圧縮)"]
-  OT --> NEXT["ISO/IEC 14496-22:2026<br/>Beyond 64K / VARC"]
+  OT --> W2["WOFF2<br/>Brotli圧縮<br/>Web配信"]
+  OT --> NEXT["第5版 (2026)<br/>Beyond 64K<br/>VARC / glyf v1"]
   style BM fill:#f4f7fb,stroke:#1c355e
   style T1 fill:#f4f7fb,stroke:#1c355e
   style CID fill:#f4f7fb,stroke:#1c355e
@@ -49,13 +49,13 @@ flowchart LR
   style NEXT fill:#e8eef7,stroke:#1c355e,stroke-width:2px
 ```
 
-| 形式 | 主な拡張子 | 曲線・表現方式 | コンテナ・構造 | 主な用途・現在の位置づけ |
+| 形式 | 拡張子 | 曲線・表現 | コンテナ | 用途・現在地 |
 |---|---|---|---|---|
-| **BDF / PCF** | `.bdf` / `.pcf` | ビットマップ | テキスト / バイナリ配列 | 旧X11・組込み機器向け（現代の汎用文書ではほぼ退役） |
-| **PostScript Type 1** | `.pfb` / `.pfm` | 3次ベジェ | PostScript辞書 | 旧DTP資産向け（2023年1月にAdobeサポート終了） |
-| **TrueType** | `.ttf` / `.ttc` | 2次ベジェ | SFNT | OS画面表示・Office・Webで広く現役 |
-| <strong>OpenType（CFF系）</strong> | `.otf` / `.otc` | 3次ベジェ（<code>CFF</code>/<code>CFF2</code>） | SFNT | 印刷・DTP・Noto CJK等の多漢字書体で主力 |
-| <strong>OpenType（TrueType系）</strong> | `.ttf` / `.ttc` / `.otc` | 2次ベジェ（<code>glyf</code>） | SFNT | 画面表示・可変フォント・IPAmj/文選明朝等で主力 |
+| **BDF / PCF** | `.bdf`<br/>`.pcf` | ビットマップ | テキスト / バイナリ配列 | 旧X11・組込み機器向け（現代の汎用文書ではほぼ退役） |
+| **PostScript Type 1** | `.pfb`<br/>`.pfm` | 3次ベジェ | PostScript辞書 | 旧DTP資産向け（2023年1月にAdobeサポート終了） |
+| **TrueType** | `.ttf`<br/>`.ttc` | 2次ベジェ | SFNT | OS画面表示・Office・Webで広く現役 |
+| <strong>OpenType（CFF系）</strong> | `.otf`<br/>`.otc` | 3次ベジェ（<code>CFF</code>/<code>CFF2</code>） | SFNT | 印刷・DTP・Noto CJK等の多漢字書体で主力 |
+| <strong>OpenType（TrueType系）</strong> | `.ttf` / `.ttc`<br/>`.otc` | 2次ベジェ（<code>glyf</code>） | SFNT | 画面表示・可変フォント・IPAmj/文選明朝等で主力 |
 | **WOFF2** | `.woff2` | SFNT内包（両輪郭可） | Brotli＋変換圧縮 | 現代のWebフォント配信の事実上の標準 |
 
 ## SFNTコンテナの内部構造と付与されるメタデータ
@@ -74,8 +74,8 @@ TrueTypeおよびOpenTypeフォントのファイル内部は、<strong>SFNT（S
 | <code>vhea</code> / <code>vmtx</code> / <code>VORG</code> | 縦組み寸法 | 縦書き時の送り高さ・上サイドベアリング・縦原点座標（CJK縦組版に不可欠） |
 | <code>glyf</code> + <code>loca</code> | 輪郭（2次） | TrueTypeの2次ベジェ輪郭点・複合グリフ定義・ヒント命令本体と、GIDごとのオフセット索引 |
 | <code>CFF </code> / <code>CFF2</code> | 輪郭（3次） | Compact Font Formatによる3次ベジェ輪郭とサブルーチン圧縮。<code>CFF2</code>は可変変位を内包 |
-| <code>fvar</code> / <code>avar</code> / <code>gvar</code> / <code>STAT</code> | 可変フォント | デザイン軸定義・名前付きインスタンス（<code>fvar</code>）、軸の非線形写像（<code>avar</code>）、点変位デルタ（<code>gvar</code>）、スタイル属性（<code>STAT</code>） |
-| <code>fpgm</code> / <code>prep</code> / <code>cvt </code> / <code>gasp</code> | ヒンティング | TrueTypeヒント仮想マシンの関数群・初期化プログラム・制御値テーブル・サイズ別のアンチエイリアス適用判定 |
+| <code>fvar</code> / <code>avar</code> / <code>gvar</code> / <code>STAT</code> | 可変 | デザイン軸定義・名前付きインスタンス（<code>fvar</code>）、軸の非線形写像（<code>avar</code>）、点変位デルタ（<code>gvar</code>）、スタイル属性（<code>STAT</code>） |
+| <code>fpgm</code> / <code>prep</code> / <code>cvt </code> / <code>gasp</code> | ヒント | TrueTypeヒント仮想マシンの関数群・初期化プログラム・制御値テーブル・サイズ別のアンチエイリアス適用判定 |
 | <code>COLR</code> / <code>CPAL</code> / <code>SVG </code> / <code>sbix</code> / <code>CBDT</code> | カラー | 多色絵文字等の描画データ（第8章参照）。モノクロ埋め込みビットマップは<code>EBDT</code>/<code>EBLC</code> |
 | <code>name</code> / <code>OS/2</code> / <code>post</code> / <code>meta</code> | メタデータ | 書体名・ライセンス・ウェイト分類・埋め込み許可・グリフ名・言語タグ |
 
@@ -112,11 +112,11 @@ TrueTypeおよびOpenTypeフォントのファイル内部は、<strong>SFNT（S
 
 | 環境・用途 | 統合・回避の仕組み | 実務上のポイント・注意点 |
 |---|---|---|
-| **Windows** | レジストリ<strong>FontLink（<code>SystemLink</code>）</strong>／WPF <code>.CompositeFont</code> | FontLinkは<code>C:\Windows\Fonts\</code>への全ユーザー導入と日英両名登録、サインアウトが必要。Wordの一部機能やAdobe系など独自描画アプリでは効かない場合がある |
+| **Windows** | レジストリ<strong>FontLink（<code>SystemLink</code>）</strong>／WPF <code>.CompositeFont</code> | FontLinkは<code>C:\Windows\Fonts</code>への全ユーザー導入と日英両名登録、サインアウトが必要。Wordの一部機能やAdobe系など独自描画アプリでは効かない場合がある |
 | **Linux** | <strong>Fontconfig</strong>（<code>fonts.conf</code>の<code>&lt;alias&gt;&lt;prefer&gt;</code>） | 管理者権限不要でユーザー単位に設定でき、Pango・Cairo・ブラウザ等でMJ→GJ→EXの順に透過解決可能。<code>fc-match -s</code>で解決順を検証 |
-| **macOS** | <strong><code>CTFontCascadeListAttribute</code></strong> | システム共通の簡易フォールバック設定はないため、アプリ側でCore Textのカスケードリストを明示指定するか、書体を使い分ける |
+| **macOS** | <strong>Core Text カスケード指定</strong> | システム共通の簡易フォールバック設定はないため、アプリ側で<code>CTFontCascadeListAttribute</code>を明示指定するか、書体を使い分ける |
 | **Webブラウザ** | CSS <code>@font-face</code> + <strong><code>unicode-range</code></strong> | ブラウザは<code>.otc</code>の直接読込に非対応のため面別のTTF/WOFF2へ分割。範囲重複時は<strong>後から宣言されたルールが優先</strong>されるため、<code>EX → GJ → MJ</code>の順に宣言する |
-| **旧帳票・単一ファイル必須環境** | <strong>当用版（Subset）フォント</strong> | 複数面フォールバック非対応の帳票製品向けには、実績のある文字を1フェイス（65,535グリフ以内）に絞り込んだ当用版（デジタル庁「行政事務標準当用明朝フォント」等）を利用 |
+| **単一ファイル必須の旧帳票** | <strong>当用版（Subset）フォント</strong> | 複数面フォールバック非対応の帳票製品向けには、実績のある文字を1フェイス（65,535グリフ以内）に絞り込んだ当用版（デジタル庁「行政事務標準当用明朝フォント」等）を利用 |
 
 ## 可変フォント（Variable Fonts）の仕組みと多漢字設計の実測知見
 
@@ -136,7 +136,7 @@ TrueTypeおよびOpenTypeフォントのファイル内部は、<strong>SFNT（S
 
 さらに容量面でも、初期の<code>CFF2</code>（3次曲線）版と、最適化後の<code>glyf</code>＋<code>gvar</code>（2次曲線）版とでは劇的な差が現れた。文選明朝（MJ＋GJの2面、約7.1万グリフ）の実測比較を以下に示す。
 
-| 構成（MJ・GJ 2面、<code>wght</code> 300〜700） | 平均点数 / グリフ（MJ / GJ） | ファイルサイズ | 容量削減率 |
+| 構成（MJ・GJ 2面、<code>wght</code> 300〜700） | 平均点数 / グリフ（MJ / GJ） | 容量 | 容量削減率 |
 |---|---|---|---|
 | <code>CFF2</code>（3次曲線・初期可変版 v0.10.0） | 445.16 / 642.11 | 239.78 MB | — |
 | <code>glyf</code> + <code>gvar</code> 全中間マスター保持 | 135.92 / 146.75 | 91.68 MB | 61.76% |
@@ -160,7 +160,7 @@ TrueTypeおよびOpenTypeフォントのファイル内部は、<strong>SFNT（S
 
 ヒンティングにはアプローチの異なる3つの方式があり、OSやレンダラーによって採用方針が大きく分かれる。
 
-| 方式・エンジン | 仕組み・関連テーブル | 利点 | 多漢字・可変フォントでの課題 |
+| 方式 | 仕組み・テーブル | 利点 | 多漢字・可変での課題 |
 |---|---|---|---|
 | **TrueType バイトコードヒント** | <code>fpgm</code>/<code>prep</code>/<code>cvt </code>/<code>glyf</code>内の仮想マシン命令で制御点番号を直接移動（<code>gasp</code>で適用サイズ指定） | 低解像度・モノクロ表示での精密な線幅・隙間制御が可能 | 容量が大きい（文選明朝2面で<strong>約20.9 MB増</strong>）。点番号が変わると流用不可。可変軸で点が動くと命令と矛盾し墨量が逆転しうる |
 | **CFF / CFF2 ステムヒント** | 水平・垂直ステム位置やブルーゾーンを宣言的に記述しラスタライザが解釈 | 輪郭の点番号変更に比較的強く、データがコンパクト | 解釈は描画エンジン側の品質に依存 |
@@ -191,20 +191,10 @@ TrueTypeおよびOpenTypeフォントのファイル内部は、<strong>SFNT（S
 OpenType 1.xが抱えてきた65,536グリフの上限や多漢字可変フォントの容量肥大化を根本から解消するべく、HarfBuzzやGoogleを中心とした「Boring Expansion」提案がMPEG（ISO/IEC JTC 1/SC 29）で審議されてきた。この取り組みは2025年のFDIS（最終国際規格案）化と2026年春の投票を経て、<strong>2026年7月15日にISO/IEC 14496-22:2026（Open Font Format 第5版）</strong>として正式発行された。
 
 ```mermaid
-flowchart TD
-  subgraph LEGACY["現行 OpenType 1.x (第4版まで)"]
-    L1["16ビット GID<br/>上限 65,535 グリフ"]
-    L2["グリフ個別輪郭 + gvar<br/>(多漢字で容量肥大)"]
-    L3["glyf=2次 / CFF=3次<br/>形式の二分"]
-  end
-  subgraph NEXT["ISO/IEC 14496-22:2026 (第5版)"]
-    N1["Beyond 64K (24ビット GID)<br/>最大 16,777,216 グリフ"]
-    N2["VARC (Variable Components)<br/>可変部品の動的再利用"]
-    N3["glyf v1 (3次ベジェ対応)<br/>+ avar2 (拡張軸マッピング)"]
-  end
-  L1 --> N1
-  L2 --> N2
-  L3 --> N3
+flowchart LR
+  L1["現行: 16bit GID<br/>上限 65,535字"] --> N1["Beyond 64K<br/>24bit GID<br/>約1,677万字"]
+  L2["現行: 個別輪郭<br/>+ gvar<br/>多漢字で肥大"] --> N2["VARC<br/>可変部品の<br/>動的再利用"]
+  L3["現行: 形式二分<br/>glyf=2次<br/>CFF=3次"] --> N3["glyf v1 (3次)<br/>+ avar2<br/>拡張軸写像"]
   style L1 fill:#f4f7fb,stroke:#1c355e
   style L2 fill:#f4f7fb,stroke:#1c355e
   style L3 fill:#f4f7fb,stroke:#1c355e
