@@ -341,7 +341,7 @@ jobs:
           retention-days: 30
 
   publish-release:
-    name: Attach moji.pdf and moji.epub to GitHub Release
+    name: Attach release assets to GitHub Release
     needs: build-pdf
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     runs-on: ubuntu-latest
@@ -354,23 +354,98 @@ jobs:
           name: moji-dist
           path: dist
 
-      - name: Generate SHA256SUMS.txt
-        working-directory: dist
-        run: sha256sum moji.pdf moji.epub > SHA256SUMS.txt
-
-      - name: Upload moji.pdf, moji.epub, and SHA256SUMS.txt to GitHub Release
+      - name: Carry forward moji-repertoire.pdf from existing or previous release
+        id: repertoire
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
         working-directory: dist
         run: |
-          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" moji.pdf moji.epub SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+          set -euo pipefail
+          REPERTOIRE="moji-repertoire.pdf"
+
+          # 1) Preserve moji-repertoire.pdf if already attached to the target release
+          #    (e.g. a newly generated catalog manually uploaded to $TAG).
+          if gh release view "$TAG" --repo "$REPO" --json assets 2>/dev/null \
+            | jq -e --arg asset "$REPERTOIRE" 'any(.assets[]?; .name == $asset)' >/dev/null; then
+            echo "Target release ${TAG} already has ${REPERTOIRE}; downloading for SHA256SUMS.txt."
+            gh release download "$TAG" --repo "$REPO" --pattern "$REPERTOIRE" --dir . --clobber
+            echo "source_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "need_upload=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 2) Otherwise find the newest published (non-draft, non-prerelease) release carrying moji-repertoire.pdf.
+          SRC_TAG="$(
+            gh api --paginate "repos/${REPO}/releases?per_page=100" \
+              | jq -r -s --arg tag "$TAG" --arg asset "$REPERTOIRE" \
+                'add | [.[] | select(.draft == false and .prerelease == false and .tag_name != $tag and any(.assets[]?; .name == $asset))][0].tag_name // empty'
+          )"
+
+          if [[ -n "$SRC_TAG" ]]; then
+            echo "Carrying forward ${REPERTOIRE} from release ${SRC_TAG} to ${TAG}."
+            gh release download "$SRC_TAG" --repo "$REPO" --pattern "$REPERTOIRE" --dir . --clobber
+            test -s "$REPERTOIRE"
+            [[ "$(head -c 5 "$REPERTOIRE")" == "%PDF-" ]]
+            echo "source_tag=${SRC_TAG}" >> "$GITHUB_OUTPUT"
+            echo "need_upload=true" >> "$GITHUB_OUTPUT"
           else
-            gh release create "$TAG" moji.pdf moji.epub SHA256SUMS.txt \
-              --repo "${{ github.repository }}" \
+            echo "::warning::No previous release with ${REPERTOIRE} found; continuing without it."
+            echo "source_tag=" >> "$GITHUB_OUTPUT"
+            echo "need_upload=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          FILES=(moji.pdf moji.epub)
+          if [[ -f moji-repertoire.pdf ]]; then
+            FILES+=(moji-repertoire.pdf)
+          fi
+          sha256sum "${FILES[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload release assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
+          NEED_REPERTOIRE_UPLOAD: ${{ steps.repertoire.outputs.need_upload }}
+          REPERTOIRE_SRC_TAG: ${{ steps.repertoire.outputs.source_tag }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          UPLOAD_FILES=(moji.pdf moji.epub SHA256SUMS.txt)
+          if [[ "$NEED_REPERTOIRE_UPLOAD" == "true" && -f moji-repertoire.pdf ]]; then
+            UPLOAD_FILES+=(moji-repertoire.pdf)
+          fi
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${UPLOAD_FILES[@]}" --clobber --repo "$REPO"
+          else
+            gh release create "$TAG" "${UPLOAD_FILES[@]}" \
+              --repo "$REPO" \
               --target "${{ github.sha }}" \
               --title "日本語文字コード入門 ${TAG}" \
               --generate-notes
           fi
+
+          {
+            echo "## Release Assets Published (\`${TAG}\`)"
+            echo ""
+            if [[ -n "$REPERTOIRE_SRC_TAG" && "$REPERTOIRE_SRC_TAG" != "$TAG" ]]; then
+              echo "- **Companion PDF**: \`moji-repertoire.pdf\` carried forward from \`${REPERTOIRE_SRC_TAG}\`"
+            elif [[ "$REPERTOIRE_SRC_TAG" == "$TAG" ]]; then
+              echo "- **Companion PDF**: preserved existing \`moji-repertoire.pdf\` on \`${TAG}\`"
+            else
+              echo "- **Companion PDF**: not attached (no previous release asset found)"
+            fi
+            echo ""
+            echo '```text'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
 
